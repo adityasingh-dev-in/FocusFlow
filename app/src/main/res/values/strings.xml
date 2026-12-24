@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  File: app/src/main/res/values/strings.xml
+  Purpose: Centralizes all user-facing text so screens contain no hardcoded UI strings (Rule 7).
+  Called by: AndroidManifest.xml and Compose screens via stringResource().
+  What can break it: Removing or renaming a key breaks compilation where it is referenced.
+-->
+<resources>
+    <string name="app_name">FocusFlow</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_focus">Focus</string>
+    <string name="tab_youtube">YouTube</string>
+    <string name="tab_limits">Limits</string>
+    <string name="tab_stats">Stats</string>
+
+    <!-- Phase 1 Focus screen -->
+    <string name="focus_screen_title">Focus</string>
+    <string name="focus_screen_subtitle">Timer, Pomodoro, stopwatch, and Strict Mode arrive in Phases 2 and 5.</string>
+    <string name="focus_timer_placeholder">25:00</string>
+    <string name="focus_streak_label">Current streak: 0 days</string>
+    <string name="focus_strict_note">Strict Mode adds friction. It is not an unbreakable lock.</string>
+
+    <!-- Phase 1 YouTube screen -->
+    <string name="youtube_screen_title">YouTube Study</string>
+    <string name="youtube_screen_subtitle">Playlist sync, RSS feeds, and the embedded study player arrive in Phase 6.</string>
+    <string name="youtube_offline_note">Saved videos stay available offline once synced.</string>
+
+    <!-- Phase 1 Limits screen -->
+    <string name="limits_screen_title">App Limits</string>
+    <string name="limits_screen_subtitle">Permission checks, usage tracking, and daily app caps arrive in Phases 3 and 4.</string>
+    <string name="limits_safety_note">Dialer, emergency calling, launcher, keyboard, System UI, and FocusFlow are never blocked.</string>
+
+    <!-- Phase 1 Stats screen -->
+    <string name="stats_screen_title">Stats</string>
+    <string name="stats_screen_subtitle">The 7-day study vs. distracting time chart and insights arrive in Phases 7 and 10.</string>
+    <string name="stats_privacy_note">All usage data stays on this device.</string>
+</resources>

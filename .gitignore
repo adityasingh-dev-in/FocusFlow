@@ -1,0 +1,20 @@
+# Build outputs
+**/build/
+.gradle/
+.idea/
+*.iml
+local.properties
+
+# Keystores and secrets (never commit)
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Release APKs
+*.apk
+*.aab

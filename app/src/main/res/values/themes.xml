@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  File: app/src/main/res/values/themes.xml
+  Purpose: Sets the base dark Android window theme before Compose draws its first frame.
+  Called by: AndroidManifest.xml on app startup.
+  What can break it: A light window background causes a brief white flash when opening the app.
+-->
+<resources>
+    <style name="Theme.FocusFlow" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B0E14</item>
+        <item name="android:statusBarColor">#0B0E14</item>
+        <item name="android:navigationBarColor">#0B0E14</item>
+    </style>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  File: app/src/main/res/xml/data_extraction_rules.xml
+  Purpose: Disables cloud backup and device-transfer of app data on Android 12+ (matches allowBackup="false").
+  Called by: Android OS backup/transfer framework via AndroidManifest.xml.
+  What can break it: Allowing backup could copy an optional YouTube API key to cloud storage.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

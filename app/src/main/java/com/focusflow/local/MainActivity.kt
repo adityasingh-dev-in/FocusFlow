@@ -1,0 +1,104 @@
+/*
+ * File: app/src/main/java/com/focusflow/local/MainActivity.kt
+ * Purpose: Hosts the bottom navigation bar and switches between the four main tabs.
+ * Called by: Android OS launcher intent defined in AndroidManifest.xml.
+ * What can break it: Putting business logic or database queries here makes the activity hard to maintain.
+ */
+package com.focusflow.local
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.HourglassTop
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.focusflow.local.core.Constants
+import com.focusflow.local.ui.focus.FocusScreen
+import com.focusflow.local.ui.limits.LimitsScreen
+import com.focusflow.local.ui.stats.StatsScreen
+import com.focusflow.local.ui.theme.FocusFlowColors
+import com.focusflow.local.ui.theme.FocusFlowTheme
+import com.focusflow.local.ui.youtube.YouTubeScreen
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            FocusFlowTheme {
+                FocusFlowNavigationHost()
+            }
+        }
+    }
+}
+
+private data class NavTab(
+    val route: String,
+    @StringRes val labelResId: Int,
+    val icon: ImageVector
+)
+
+private val mainTabs = listOf(
+    NavTab(Constants.ROUTE_FOCUS, R.string.tab_focus, Icons.Outlined.Timer),
+    NavTab(Constants.ROUTE_YOUTUBE, R.string.tab_youtube, Icons.Outlined.PlayCircle),
+    NavTab(Constants.ROUTE_LIMITS, R.string.tab_limits, Icons.Outlined.HourglassTop),
+    NavTab(Constants.ROUTE_STATS, R.string.tab_stats, Icons.Outlined.BarChart)
+)
+
+@Composable
+private fun FocusFlowNavigationHost() {
+    // rememberSaveable keeps the active tab across screen rotation.
+    var selectedRoute by rememberSaveable { mutableStateOf(Constants.ROUTE_FOCUS) }
+
+    Scaffold(
+        containerColor = FocusFlowColors.Background,
+        bottomBar = {
+            NavigationBar(containerColor = FocusFlowColors.CardSurface) {
+                mainTabs.forEach { tab ->
+                    val label = stringResource(tab.labelResId)
+                    NavigationBarItem(
+                        selected = selectedRoute == tab.route,
+                        onClick = { selectedRoute = tab.route },
+                        icon = { Icon(imageVector = tab.icon, contentDescription = label) },
+                        label = { Text(text = label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = FocusFlowColors.TimerIndigo,
+                            selectedTextColor = FocusFlowColors.TimerIndigo,
+                            indicatorColor = FocusFlowColors.CardBorder,
+                            unselectedIconColor = FocusFlowColors.TextSecondary,
+                            unselectedTextColor = FocusFlowColors.TextSecondary
+                        )
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        val contentModifier = Modifier.padding(innerPadding)
+        when (selectedRoute) {
+            Constants.ROUTE_FOCUS -> FocusScreen(modifier = contentModifier)
+            Constants.ROUTE_YOUTUBE -> YouTubeScreen(modifier = contentModifier)
+            Constants.ROUTE_LIMITS -> LimitsScreen(modifier = contentModifier)
+            Constants.ROUTE_STATS -> StatsScreen(modifier = contentModifier)
+            else -> FocusScreen(modifier = contentModifier)
+        }
+    }
+}
