@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Audit cleanup — dynamic theme colors & file splits
+- Updated `FocusCard.kt` and `MainActivity.kt` to read `MaterialTheme.colorScheme.background`, `surface`, `primary`, `outline`, and `onSurfaceVariant` so Forest, Ocean, and Ember themes switch full backgrounds cleanly.
+- Split `LimitsScreen.kt` into `LimitsSections.kt` + `LimitsScreen.kt` (under 300 lines each).
+- Split `FocusScreen.kt` into `FocusSections.kt` + `FocusScreen.kt` (under 300 lines each).
+- Extracted `focus/PomodoroTransitions.kt` from `FocusViewModel.kt`.
+
 ### Phase 11 — Companion banner and home-screen widget
 - Added `ui/companion/CompanionMessages.kt`, `CompanionBanner.kt` (minimal, flat, non-shaming nudges with gentle `animateContentSize`), and `CompanionMessagesTest.kt`.
 - Added classic `AppWidgetProvider` in `widget/FocusWidgetProvider.kt` with `res/layout/widget_focus.xml` and `res/xml/focus_widget_info.xml` (shows today's study minutes, streak, and quick Start Focus button; zero Glance dependency).

@@ -1,8 +1,8 @@
 /*
  * File: app/src/main/java/com/focusflow/local/ui/components/FocusCard.kt
- * Purpose: Reusable dark card container with the project border and corner radius.
- * Called by: FocusScreen, YouTubeScreen, LimitsScreen, and StatsScreen.
- * What can break it: Removing the border makes cards blend too closely into the dark background.
+ * Purpose: Reusable dark card container reading colors from the active MaterialTheme.
+ * Called by: FocusScreen, YouTubeScreen, LimitsScreen, StatsScreen, and CompanionBanner.
+ * What can break it: Using hardcoded colors here stops Forest/Ocean/Ember themes from applying.
  */
 package com.focusflow.local.ui.components
 
@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowDimensions
 
 @Composable
@@ -28,11 +28,11 @@ fun FocusCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(FocusFlowDimensions.CardCornerRadius),
         colors = CardDefaults.cardColors(
-            containerColor = FocusFlowColors.CardSurface
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         border = BorderStroke(
             width = FocusFlowDimensions.CardBorderWidth,
-            color = FocusFlowColors.CardBorder
+            color = MaterialTheme.colorScheme.outline
         )
     ) {
         Column(

@@ -16,6 +16,7 @@ import com.focusflow.local.core.Constants
 import com.focusflow.local.data.ActiveTimerState
 import com.focusflow.local.data.AppDao
 import com.focusflow.local.data.Prefs
+import com.focusflow.local.focus.PomodoroTransitions
 import com.focusflow.local.focus.SoundService
 import com.focusflow.local.focus.StreakCalculator
 import com.focusflow.local.focus.TimerManager
@@ -357,23 +358,13 @@ class FocusViewModel(
             return
         }
 
-        val (nextPhase, nextDurationMinutes, nextCycle) = if (finishedPhase == Prefs.PHASE_FOCUS) {
-            val isLongBreak = finishedCycle >= Constants.POMODORO_CYCLES_BEFORE_LONG_BREAK
-            if (isLongBreak) {
-                Triple(Prefs.PHASE_LONG_BREAK, Constants.POMODORO_LONG_BREAK_MINUTES, 1)
-            } else {
-                Triple(Prefs.PHASE_SHORT_BREAK, Constants.POMODORO_SHORT_BREAK_MINUTES, finishedCycle)
-            }
-        } else {
-            Triple(Prefs.PHASE_FOCUS, Constants.POMODORO_FOCUS_MINUTES, finishedCycle + 1)
-        }
-
+        val nextStep = PomodoroTransitions.nextStep(finishedPhase, finishedCycle)
         val next = timerManager.startCountdown(
             mode = Prefs.MODE_POMODORO,
-            phase = nextPhase,
+            phase = nextStep.phase,
             tag = tag,
-            durationMinutes = nextDurationMinutes,
-            pomodoroCycle = nextCycle
+            durationMinutes = nextStep.durationMinutes,
+            pomodoroCycle = nextStep.cycle
         )
         applyActiveTimer(
             state = next.state,

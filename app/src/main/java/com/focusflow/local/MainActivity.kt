@@ -143,28 +143,30 @@ private fun FocusFlowNavigationHost() {
 
     FocusFlowTheme(themeId = focusUiState.selectedThemeId) {
         Scaffold(
-            containerColor = FocusFlowColors.Background,
-        bottomBar = {
-            NavigationBar(containerColor = FocusFlowColors.CardSurface) {
-                mainTabs.forEach { tab ->
-                    val label = stringResource(tab.labelResId)
-                    NavigationBarItem(
-                        selected = selectedRoute == tab.route,
-                        onClick = { selectedRoute = tab.route },
-                        icon = { Icon(imageVector = tab.icon, contentDescription = label) },
-                        label = { Text(text = label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = FocusFlowColors.TimerIndigo,
-                            selectedTextColor = FocusFlowColors.TimerIndigo,
-                            indicatorColor = FocusFlowColors.CardBorder,
-                            unselectedIconColor = FocusFlowColors.TextSecondary,
-                            unselectedTextColor = FocusFlowColors.TextSecondary
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.background,
+            bottomBar = {
+                NavigationBar(
+                    containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+                ) {
+                    mainTabs.forEach { tab ->
+                        val label = stringResource(tab.labelResId)
+                        NavigationBarItem(
+                            selected = selectedRoute == tab.route,
+                            onClick = { selectedRoute = tab.route },
+                            icon = { Icon(imageVector = tab.icon, contentDescription = label) },
+                            label = { Text(text = label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                                selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                                indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.outline,
+                                unselectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         )
-                    )
+                    }
                 }
             }
-        }
-    ) { innerPadding ->
+        ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
         when (selectedRoute) {
             Constants.ROUTE_FOCUS -> FocusScreen(
