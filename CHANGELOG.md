@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phase 11 — Companion banner and home-screen widget
+- Added `ui/companion/CompanionMessages.kt`, `CompanionBanner.kt` (minimal, flat, non-shaming nudges with gentle `animateContentSize`), and `CompanionMessagesTest.kt`.
+- Added classic `AppWidgetProvider` in `widget/FocusWidgetProvider.kt` with `res/layout/widget_focus.xml` and `res/xml/focus_widget_info.xml` (shows today's study minutes, streak, and quick Start Focus button; zero Glance dependency).
+- Wired `CompanionBanner` into `FocusScreen.kt` and registered `FocusWidgetProvider` in `AndroidManifest.xml`.
+
 ### Phase 10 — Schedules, goals, reminders, and Regain-style insights
 - Bumped `DATABASE_VERSION` to `4` with manual `MIGRATION_3_4` adding `schedules` and `daily_goals` tables.
 - Added `focus/ScheduleManager.kt` and wired `ACTION_SCHEDULE_REMINDER` + `BOOT_COMPLETED` rescheduling in `TimerAlarmReceiver.kt` and `AndroidManifest.xml`.

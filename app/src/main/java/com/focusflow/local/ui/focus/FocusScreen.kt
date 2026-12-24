@@ -36,6 +36,7 @@ import com.focusflow.local.R
 import com.focusflow.local.core.Constants
 import com.focusflow.local.data.Prefs
 import com.focusflow.local.data.SessionOutcome
+import com.focusflow.local.ui.companion.CompanionBanner
 import com.focusflow.local.ui.components.FocusCard
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowDimensions
@@ -73,6 +74,12 @@ fun FocusScreen(
             text = stringResource(R.string.focus_screen_title),
             style = MaterialTheme.typography.headlineMedium,
             color = FocusFlowColors.TextPrimary
+        )
+
+        CompanionBanner(
+            isRunning = uiState.isRunning,
+            streakDays = uiState.streakDays,
+            recentCompletedCount = uiState.recentSessions.count { it.outcome == SessionOutcome.COMPLETED }
         )
 
         ModeSelectorRow(

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  File: app/src/main/res/xml/focus_widget_info.xml
+  Purpose: Declares FocusFlow home-screen widget dimensions and update interval.
+  Called by: Android AppWidgetHost via AndroidManifest.xml.
+  What can break it: updatePeriodMillis under 30 min (1800000) is ignored by Android.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:initialLayout="@layout/widget_focus"
+    android:minWidth="180dp"
+    android:minHeight="100dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

@@ -175,6 +175,11 @@
     <string name="focus_emergency_exit_cancel">Stay Focused</string>
     <string name="overlay_reason_strict_settings">Settings and installer screens are blocked during Strict Mode. Use Emergency Exit inside FocusFlow if needed.</string>
 
+    <!-- Phase 11 Home-screen widget -->
+    <string name="widget_default_summary">0 min today · 0-day streak</string>
+    <string name="widget_summary_format">%1$d min today · %2$d-day streak</string>
+    <string name="widget_start_focus">Start Focus</string>
+
     <!-- Phase 10 Schedules, Goals & Full Insights -->
     <string name="notif_channel_schedule_name">Schedule Reminders</string>
     <string name="notif_channel_schedule_desc">Reminds you when a scheduled focus block starts.</string>
