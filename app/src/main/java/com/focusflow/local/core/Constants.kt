@@ -11,7 +11,7 @@ object Constants {
 
     // Database
     const val DATABASE_NAME = "focusflow.db"
-    const val DATABASE_VERSION = 2
+    const val DATABASE_VERSION = 3
 
     // SharedPreferences
     const val PREFS_NAME = "focusflow_prefs"
@@ -98,6 +98,18 @@ object Constants {
         "com.google.android.youtube:id/channel_name",
         "com.google.android.youtube:id/owner_text"
     )
+
+    // Supported browsers and their address-bar view IDs (Phase 9)
+    val BROWSER_ADDRESS_BAR_VIEW_IDS: Map<String, String> = mapOf(
+        "com.android.chrome" to "com.android.chrome:id/url_bar",
+        "org.mozilla.firefox" to "org.mozilla.firefox:id/mozac_browser_toolbar_url_view",
+        "com.microsoft.emmx" to "com.microsoft.emmx:id/url_bar",
+        "com.brave.browser" to "com.brave.browser:id/url_bar",
+        "com.opera.browser" to "com.opera.browser:id/url_field",
+        "com.sec.android.app.sbrowser" to "com.sec.android.app.sbrowser:id/location_bar_edit_text"
+    )
+
+    val KNOWN_BROWSER_PACKAGES = BROWSER_ADDRESS_BAR_VIEW_IDS.keys
 
     // Stats chart window
     const val STATS_CHART_DAYS = 7

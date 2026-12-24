@@ -21,6 +21,12 @@ data class AppLimitItem(
 data class LimitsUiState(
     val permissions: PermissionStatus = PermissionStatus(),
     val whitelistModeEnabled: Boolean = false,
+    val adultSiteBlockerEnabled: Boolean = true,
+    val browserStudyModeEnabled: Boolean = false,
+    val blockedSites: List<String> = emptyList(),
+    val allowedSites: List<String> = emptyList(),
+    val blockedSiteInput: String = "",
+    val allowedSiteInput: String = "",
     val searchQuery: String = "",
     val apps: List<AppLimitItem> = emptyList(),
     val showAccessibilityExplanationDialog: Boolean = false,

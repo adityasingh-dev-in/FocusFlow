@@ -36,6 +36,8 @@ class FocusAccessibilityService : AccessibilityService() {
     private lateinit var overlay: BlockOverlay
     private var cachedRulesByPackage: Map<String, AppRule> = emptyMap()
     private var cachedAllowedChannels: Set<String> = emptySet()
+    private var cachedBlockedSites: Set<String> = emptySet()
+    private var cachedAllowedSites: Set<String> = emptySet()
     private val graceUntilByPackage = mutableMapOf<String, Long>()
     private var currentPackageName: String? = null
     private var recheckRunning = false
@@ -67,6 +69,16 @@ class FocusAccessibilityService : AccessibilityService() {
                 cachedAllowedChannels = channels.map { it.channelName }.toSet()
             }
         }
+        serviceScope.launch {
+            app.database.appDao().observeBlockedSites().collect { sites ->
+                cachedBlockedSites = sites.map { it.domain }.toSet()
+            }
+        }
+        serviceScope.launch {
+            app.database.appDao().observeAllowedSites().collect { sites ->
+                cachedAllowedSites = sites.map { it.domain }.toSet()
+            }
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -81,6 +93,7 @@ class FocusAccessibilityService : AccessibilityService() {
         // Only inspect the package name; never read, log, or store arbitrary screen text (Rule 11).
         val packageName = event.packageName?.toString() ?: return
         checkReelsAndChannelFilters(packageName)
+        checkBrowserWebsiteRules(packageName)
         if (packageName == currentPackageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             return
         }
@@ -122,6 +135,47 @@ class FocusAccessibilityService : AccessibilityService() {
             if (!ChannelFilter.isChannelAllowed(channelName, cachedAllowedChannels)) {
                 lastReelsBackMs = nowMs
                 performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+        }
+    }
+
+    private fun checkBrowserWebsiteRules(packageName: String) {
+        if (!Constants.KNOWN_BROWSER_PACKAGES.contains(packageName)) {
+            return
+        }
+        val app = applicationContext as? FocusFlowApp ?: return
+        val adultEnabled = app.prefs.isAdultSiteBlockerEnabled()
+        val studyMode = app.prefs.isBrowserStudyModeEnabled()
+        val activeTimer = app.prefs.readActiveTimer()
+        val isFocusActive = activeTimer != null && !activeTimer.isPaused &&
+            BlockRules.isFocusEndTimeValid(activeTimer.endTimeWallMs, System.currentTimeMillis())
+
+        val root = rootInActiveWindow ?: return
+        // URL is read in memory, checked against local rules, then discarded immediately (Rule 11).
+        val rawUrl = WebsiteBlocker.readAddressBarInMemory(packageName, root) ?: return
+        val decision = WebsiteBlocker.evaluate(
+            WebsiteContext(
+                rawUrlOrDomain = rawUrl,
+                adultBlockerEnabled = adultEnabled,
+                blockedDomains = cachedBlockedSites,
+                allowedDomains = cachedAllowedSites,
+                browserStudyModeEnabled = studyMode,
+                isFocusSessionActive = isFocusActive
+            )
+        )
+        if (decision != WebsiteDecision.Allow) {
+            val reasonRes = when (decision) {
+                WebsiteDecision.BlockAdultSite -> R.string.overlay_reason_adult_site
+                WebsiteDecision.BlockUserListedSite -> R.string.overlay_reason_blocked_site
+                WebsiteDecision.BlockStudyModeSite -> R.string.overlay_reason_browser_study
+                WebsiteDecision.Allow -> return
+            }
+            mainHandler.post {
+                overlay.showBlocked(
+                    packageName = packageName,
+                    message = getString(reasonRes),
+                    onCloseApp = { performGlobalAction(GLOBAL_ACTION_HOME) }
+                )
             }
         }
     }

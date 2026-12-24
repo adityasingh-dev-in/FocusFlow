@@ -116,6 +116,18 @@
     <string name="limits_whitelist_on">On</string>
     <string name="limits_whitelist_off">Off</string>
 
+    <!-- Phase 9 Website & Adult-site blocker -->
+    <string name="limits_web_title">Website blocker</string>
+    <string name="limits_adult_toggle">Block adult sites (starter list)</string>
+    <string name="limits_browser_study_toggle">Browser Study Mode (allowed sites only during Focus)</string>
+    <string name="limits_adult_note">Uses an offline bundled starter list in memory. Add extra domains below; no browsing history is ever logged or stored.</string>
+    <string name="limits_blocked_site_label">Block domain (e.g. reddit.com)</string>
+    <string name="limits_allowed_site_label">Allow study domain (e.g. wikipedia.org)</string>
+    <string name="limits_site_add">Add</string>
+    <string name="overlay_reason_adult_site">Adult website blocked by FocusFlow.</string>
+    <string name="overlay_reason_blocked_site">This website is on your block list.</string>
+    <string name="overlay_reason_browser_study">Only allowed study websites can open during Focus.</string>
+
     <!-- Phase 4 Accessibility service and overlay -->
     <string name="accessibility_service_description">Detects which app is open so FocusFlow can enforce your daily limits and focus blocks. Screen text is never logged, stored, or sent.</string>
     <string name="overlay_blocked_title">App blocked by FocusFlow</string>

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phase 9 — Website blocker, Adult-site blocker toggle, and Browser Study Mode
+- Bumped `DATABASE_VERSION` to `3` with manual `MIGRATION_2_3` adding `blocked_sites` and `allowed_sites` tables.
+- Added `blocking/AdultSiteList.kt` (bundled offline starter list) and `blocking/WebsiteBlocker.kt` + `WebsiteBlockerTest.kt` (in-memory URL normalization, subdomain matching, zero URL logging).
+- Wired browser address-bar checks into `FocusAccessibilityService.kt` for Chrome, Firefox, Edge, Brave, Opera, and Samsung Internet.
+- Added minimal Website Blocker card (adult-site blocker toggle, Browser Study Mode toggle, custom blocked/allowed domains) to `LimitsScreen.kt`.
+- Note: Removed Phase 12 (Multiplayer) per user decision so the app stays lightweight, local-only, and distraction-free.
+
 ### Phase 8 — Focus sounds foreground service and free color themes
 - Added `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions and registered `SoundService` in `AndroidManifest.xml`.
 - Added `focus/SoundService.kt` generating ambient Rain, White Noise, and Lo-Fi Pad audio locally via `AudioTrack` (zero external files, plays with screen off, stops automatically with the session).

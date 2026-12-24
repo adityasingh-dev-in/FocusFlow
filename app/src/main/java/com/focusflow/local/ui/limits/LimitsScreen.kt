@@ -8,6 +8,8 @@ package com.focusflow.local.ui.limits
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +18,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -32,11 +36,20 @@ import com.focusflow.local.ui.components.FocusCard
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowDimensions
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LimitsScreen(
     uiState: LimitsUiState,
     onSearchQueryChange: (String) -> Unit,
     onToggleWhitelistMode: () -> Unit,
+    onToggleAdultBlocker: () -> Unit,
+    onToggleBrowserStudyMode: () -> Unit,
+    onBlockedSiteInputChange: (String) -> Unit,
+    onAllowedSiteInputChange: (String) -> Unit,
+    onAddBlockedSite: () -> Unit,
+    onRemoveBlockedSite: (String) -> Unit,
+    onAddAllowedSite: () -> Unit,
+    onRemoveAllowedSite: (String) -> Unit,
     onUsageAccessClick: () -> Unit,
     onAccessibilityClick: () -> Unit,
     onNotificationsClick: () -> Unit,
@@ -132,6 +145,20 @@ fun LimitsScreen(
                     )
                 }
             }
+        }
+
+        item {
+            WebsiteBlockerCard(
+                uiState = uiState,
+                onToggleAdultBlocker = onToggleAdultBlocker,
+                onToggleBrowserStudyMode = onToggleBrowserStudyMode,
+                onBlockedSiteInputChange = onBlockedSiteInputChange,
+                onAllowedSiteInputChange = onAllowedSiteInputChange,
+                onAddBlockedSite = onAddBlockedSite,
+                onRemoveBlockedSite = onRemoveBlockedSite,
+                onAddAllowedSite = onAddAllowedSite,
+                onRemoveAllowedSite = onRemoveAllowedSite
+            )
         }
 
         item {
@@ -290,6 +317,96 @@ private fun PermissionRow(
         }
         OutlinedButton(onClick = onOpenClick) {
             Text(stringResource(R.string.limits_perm_open_settings))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WebsiteBlockerCard(
+    uiState: LimitsUiState,
+    onToggleAdultBlocker: () -> Unit,
+    onToggleBrowserStudyMode: () -> Unit,
+    onBlockedSiteInputChange: (String) -> Unit,
+    onAllowedSiteInputChange: (String) -> Unit,
+    onAddBlockedSite: () -> Unit,
+    onRemoveBlockedSite: (String) -> Unit,
+    onAddAllowedSite: () -> Unit,
+    onRemoveAllowedSite: (String) -> Unit
+) {
+    FocusCard {
+        Text(
+            text = stringResource(R.string.limits_web_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = FocusFlowColors.TextPrimary
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        FilterChip(
+            selected = uiState.adultSiteBlockerEnabled,
+            onClick = onToggleAdultBlocker,
+            label = { Text(stringResource(R.string.limits_adult_toggle)) }
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        FilterChip(
+            selected = uiState.browserStudyModeEnabled,
+            onClick = onToggleBrowserStudyMode,
+            label = { Text(stringResource(R.string.limits_browser_study_toggle)) }
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.limits_adult_note),
+            style = MaterialTheme.typography.labelMedium,
+            color = FocusFlowColors.TextSecondary
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = uiState.blockedSiteInput,
+                onValueChange = onBlockedSiteInputChange,
+                label = { Text(stringResource(R.string.limits_blocked_site_label)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
+            Button(onClick = onAddBlockedSite) {
+                Text(stringResource(R.string.limits_site_add))
+            }
+        }
+        if (uiState.blockedSites.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                uiState.blockedSites.forEach { domain ->
+                    InputChip(
+                        selected = true,
+                        onClick = { onRemoveBlockedSite(domain) },
+                        label = { Text(domain) }
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = uiState.allowedSiteInput,
+                onValueChange = onAllowedSiteInputChange,
+                label = { Text(stringResource(R.string.limits_allowed_site_label)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
+            Button(onClick = onAddAllowedSite) {
+                Text(stringResource(R.string.limits_site_add))
+            }
+        }
+        if (uiState.allowedSites.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                uiState.allowedSites.forEach { domain ->
+                    InputChip(
+                        selected = true,
+                        onClick = { onRemoveAllowedSite(domain) },
+                        label = { Text(domain) }
+                    )
+                }
+            }
         }
     }
 }

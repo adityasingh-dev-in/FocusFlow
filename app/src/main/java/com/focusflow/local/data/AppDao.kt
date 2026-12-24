@@ -83,4 +83,24 @@ interface AppDao {
 
     @Query("SELECT * FROM allowed_channels ORDER BY channelName ASC")
     fun observeAllowedChannels(): Flow<List<AllowedChannel>>
+
+    // --- Blocked & allowed websites (Phase 9) ---
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBlockedSite(site: BlockedSite)
+
+    @Query("DELETE FROM blocked_sites WHERE domain = :domain")
+    suspend fun deleteBlockedSite(domain: String)
+
+    @Query("SELECT * FROM blocked_sites ORDER BY domain ASC")
+    fun observeBlockedSites(): Flow<List<BlockedSite>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAllowedSite(site: AllowedSite)
+
+    @Query("DELETE FROM allowed_sites WHERE domain = :domain")
+    suspend fun deleteAllowedSite(domain: String)
+
+    @Query("SELECT * FROM allowed_sites ORDER BY domain ASC")
+    fun observeAllowedSites(): Flow<List<AllowedSite>>
 }

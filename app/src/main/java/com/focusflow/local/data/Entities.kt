@@ -80,3 +80,17 @@ data class AllowedChannel(
     val channelName: String,
     val addedAtMs: Long
 )
+
+@Entity(tableName = "blocked_sites")
+data class BlockedSite(
+    @PrimaryKey
+    val domain: String,
+    val addedAtMs: Long
+)
+
+@Entity(tableName = "allowed_sites")
+data class AllowedSite(
+    @PrimaryKey
+    val domain: String,
+    val addedAtMs: Long
+)

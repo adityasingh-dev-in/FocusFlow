@@ -134,6 +134,18 @@ class Prefs(context: Context) {
         prefs.edit().putString(KEY_SELECTED_THEME, themeId).apply()
     }
 
+    fun isAdultSiteBlockerEnabled(): Boolean = prefs.getBoolean(KEY_ADULT_SITE_BLOCKER, true)
+
+    fun setAdultSiteBlockerEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_ADULT_SITE_BLOCKER, enabled).apply()
+    }
+
+    fun isBrowserStudyModeEnabled(): Boolean = prefs.getBoolean(KEY_BROWSER_STUDY_MODE, false)
+
+    fun setBrowserStudyModeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BROWSER_STUDY_MODE, enabled).apply()
+    }
+
     companion object {
         const val MODE_TIMER = "TIMER"
         const val MODE_STOPWATCH = "STOPWATCH"
@@ -166,5 +178,7 @@ class Prefs(context: Context) {
         private const val KEY_YOUTUBE_STUDY_MODE = "youtube_study_mode"
         private const val KEY_SELECTED_SOUND = "selected_focus_sound"
         private const val KEY_SELECTED_THEME = "selected_theme_id"
+        private const val KEY_ADULT_SITE_BLOCKER = "adult_site_blocker_enabled"
+        private const val KEY_BROWSER_STUDY_MODE = "browser_study_mode_enabled"
     }
 }

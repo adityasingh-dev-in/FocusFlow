@@ -22,7 +22,9 @@ import com.focusflow.local.core.Constants
         AppRule::class,
         FocusSession::class,
         DailyUsage::class,
-        AllowedChannel::class
+        AllowedChannel::class,
+        BlockedSite::class,
+        AllowedSite::class
     ],
     version = Constants.DATABASE_VERSION,
     exportSchema = false
@@ -39,6 +41,29 @@ abstract class AppDatabase : RoomDatabase() {
                         `channelName` TEXT NOT NULL,
                         `addedAtMs` INTEGER NOT NULL,
                         PRIMARY KEY(`channelName`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `blocked_sites` (
+                        `domain` TEXT NOT NULL,
+                        `addedAtMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`domain`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `allowed_sites` (
+                        `domain` TEXT NOT NULL,
+                        `addedAtMs` INTEGER NOT NULL,
+                        PRIMARY KEY(`domain`)
                     )
                     """.trimIndent()
                 )
@@ -63,7 +88,7 @@ abstract class AppDatabase : RoomDatabase() {
                         AppDatabase::class.java,
                         Constants.DATABASE_NAME
                     )
-                        .addMigrations(MIGRATION_1_2)
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                         .build()
                     instance = created
                     created
