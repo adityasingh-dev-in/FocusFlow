@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 8 — Focus sounds foreground service and free color themes
+- Added `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions and registered `SoundService` in `AndroidManifest.xml`.
+- Added `focus/SoundService.kt` generating ambient Rain, White Noise, and Lo-Fi Pad audio locally via `AudioTrack` (zero external files, plays with screen off, stops automatically with the session).
+- Updated `ui/theme/Theme.kt` with 4 free themes: Midnight (default), Forest, Ocean, and Ember.
+- Wired sound and theme selection into `Prefs.kt`, `FocusUiState.kt`, `FocusViewModel.kt`, `FocusScreen.kt`, `TimerManager.kt`, and `MainActivity.kt`.
+
 ### Phase 7 — Reels/Shorts blockers, YouTube channel filter, and 7-day Stats chart
 - Bumped `DATABASE_VERSION` to `2` with manual `MIGRATION_1_2` adding the `allowed_channels` table (no destructive migration).
 - Added `blocking/ReelsDetector.kt` + `ReelsDetectorTest.kt` (player view-ID matching only for YouTube Shorts, Instagram Reels, Snapchat Spotlight, Facebook Reels; 1.5s Back debounce).

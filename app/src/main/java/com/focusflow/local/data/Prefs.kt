@@ -120,6 +120,20 @@ class Prefs(context: Context) {
         prefs.edit().putBoolean(KEY_YOUTUBE_STUDY_MODE, enabled).apply()
     }
 
+    fun getSelectedSound(): String = prefs.getString(KEY_SELECTED_SOUND, Constants.SOUND_OFF)
+        ?: Constants.SOUND_OFF
+
+    fun setSelectedSound(soundType: String) {
+        prefs.edit().putString(KEY_SELECTED_SOUND, soundType).apply()
+    }
+
+    fun getSelectedThemeId(): String = prefs.getString(KEY_SELECTED_THEME, Constants.THEME_MIDNIGHT)
+        ?: Constants.THEME_MIDNIGHT
+
+    fun setSelectedThemeId(themeId: String) {
+        prefs.edit().putString(KEY_SELECTED_THEME, themeId).apply()
+    }
+
     companion object {
         const val MODE_TIMER = "TIMER"
         const val MODE_STOPWATCH = "STOPWATCH"
@@ -150,5 +164,7 @@ class Prefs(context: Context) {
         const val KEY_BLOCK_SNAP_SPOTLIGHT = "block_snap_spotlight"
         const val KEY_BLOCK_FB_REELS = "block_fb_reels"
         private const val KEY_YOUTUBE_STUDY_MODE = "youtube_study_mode"
+        private const val KEY_SELECTED_SOUND = "selected_focus_sound"
+        private const val KEY_SELECTED_THEME = "selected_theme_id"
     }
 }

@@ -7,6 +7,7 @@
  */
 package com.focusflow.local.ui.focus
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -15,6 +16,7 @@ import com.focusflow.local.core.Constants
 import com.focusflow.local.data.ActiveTimerState
 import com.focusflow.local.data.AppDao
 import com.focusflow.local.data.Prefs
+import com.focusflow.local.focus.SoundService
 import com.focusflow.local.focus.StreakCalculator
 import com.focusflow.local.focus.TimerManager
 import com.focusflow.local.focus.TimerNotifications
@@ -27,12 +29,19 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class FocusViewModel(
+    private val appContext: Context,
     private val timerManager: TimerManager,
     private val dao: AppDao,
-    private val notifications: TimerNotifications
+    private val notifications: TimerNotifications,
+    private val prefs: Prefs
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(FocusUiState())
+    private val _uiState = MutableStateFlow(
+        FocusUiState(
+            selectedSound = prefs.getSelectedSound(),
+            selectedThemeId = prefs.getSelectedThemeId()
+        )
+    )
     val uiState: StateFlow<FocusUiState> = _uiState.asStateFlow()
 
     private var tickJob: Job? = null
@@ -108,6 +117,19 @@ class FocusViewModel(
         _uiState.update { it.copy(tagText = input) }
     }
 
+    fun selectSound(soundType: String) {
+        prefs.setSelectedSound(soundType)
+        _uiState.update { it.copy(selectedSound = soundType) }
+        if (_uiState.value.isRunning && !_uiState.value.isPaused) {
+            SoundService.start(appContext, soundType)
+        }
+    }
+
+    fun selectTheme(themeId: String) {
+        prefs.setSelectedThemeId(themeId)
+        _uiState.update { it.copy(selectedThemeId = themeId) }
+    }
+
     fun toggleStrictModeSelection() {
         if (_uiState.value.isRunning) {
             return
@@ -166,11 +188,13 @@ class FocusViewModel(
             )
         }
         startTickLoop()
+        SoundService.start(appContext, _uiState.value.selectedSound)
     }
 
     fun pauseSession() {
         val updated = timerManager.pause() ?: return
         tickJob?.cancel()
+        SoundService.stop(appContext)
         _uiState.update { state ->
             state.copy(
                 isPaused = true,
@@ -189,6 +213,7 @@ class FocusViewModel(
             )
         }
         startTickLoop()
+        SoundService.start(appContext, _uiState.value.selectedSound)
     }
 
     fun stopSession() {
@@ -424,13 +449,15 @@ class FocusViewModel(
     }
 
     class Factory(
+        private val appContext: Context,
         private val timerManager: TimerManager,
         private val dao: AppDao,
-        private val notifications: TimerNotifications
+        private val notifications: TimerNotifications,
+        private val prefs: Prefs
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return FocusViewModel(timerManager, dao, notifications) as T
+            return FocusViewModel(appContext, timerManager, dao, notifications, prefs) as T
         }
     }
 }

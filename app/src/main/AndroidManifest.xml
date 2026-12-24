@@ -21,6 +21,10 @@
     <!-- Phase 6 permission: used only for YouTube RSS sync and the embedded study player. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Phase 8 permissions: foreground service for focus sounds playback with screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
     <!-- Query only launchable apps instead of requesting QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>
@@ -85,6 +89,12 @@
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
             </intent-filter>
         </receiver>
+
+        <!-- Phase 8 foreground service for self-generated focus sounds (no external audio files). -->
+        <service
+            android:name=".focus.SoundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
     </application>
 
 </manifest>

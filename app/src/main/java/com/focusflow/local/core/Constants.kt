@@ -102,6 +102,24 @@ object Constants {
     // Stats chart window
     const val STATS_CHART_DAYS = 7
 
+    // Focus sounds foreground service (Phase 8)
+    const val SOUND_CHANNEL_ID = "focus_sound_channel"
+    const val SOUND_NOTIFICATION_ID = 1003
+    const val ACTION_START_SOUND = "com.focusflow.local.ACTION_START_SOUND"
+    const val ACTION_STOP_SOUND = "com.focusflow.local.ACTION_STOP_SOUND"
+    const val EXTRA_SOUND_TYPE = "extra_sound_type"
+    const val SOUND_OFF = "OFF"
+    const val SOUND_RAIN = "RAIN"
+    const val SOUND_WHITE_NOISE = "WHITE_NOISE"
+    const val SOUND_LOFI = "LOFI"
+    const val SOUND_SAMPLE_RATE_HZ = 22_050
+
+    // Theme IDs (Phase 8)
+    const val THEME_MIDNIGHT = "MIDNIGHT"
+    const val THEME_FOREST = "FOREST"
+    const val THEME_OCEAN = "OCEAN"
+    const val THEME_EMBER = "EMBER"
+
     // YouTube RSS feed & player referrer base URL (prevents Error 153)
     const val YOUTUBE_PLAYER_BASE_URL = "https://com.focusflow.local"
     const val YOUTUBE_RSS_PLAYLIST_URL = "https://www.youtube.com/feeds/videos.xml?playlist_id="

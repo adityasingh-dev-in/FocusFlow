@@ -59,9 +59,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FocusFlowTheme {
-                FocusFlowNavigationHost()
-            }
+            FocusFlowNavigationHost()
         }
     }
 }
@@ -86,9 +84,11 @@ private fun FocusFlowNavigationHost() {
 
     val focusViewModel: FocusViewModel = viewModel(
         factory = FocusViewModel.Factory(
+            appContext = app,
             timerManager = app.timerManager,
             dao = app.database.appDao(),
-            notifications = app.timerNotifications
+            notifications = app.timerNotifications,
+            prefs = app.prefs
         )
     )
     val limitsViewModel: LimitsViewModel = viewModel(
@@ -135,8 +135,9 @@ private fun FocusFlowNavigationHost() {
 
     var selectedRoute by rememberSaveable { mutableStateOf(Constants.ROUTE_FOCUS) }
 
-    Scaffold(
-        containerColor = FocusFlowColors.Background,
+    FocusFlowTheme(themeId = focusUiState.selectedThemeId) {
+        Scaffold(
+            containerColor = FocusFlowColors.Background,
         bottomBar = {
             NavigationBar(containerColor = FocusFlowColors.CardSurface) {
                 mainTabs.forEach { tab ->
@@ -166,6 +167,8 @@ private fun FocusFlowNavigationHost() {
                 onSelectPresetMinutes = focusViewModel::selectPresetMinutes,
                 onCustomMinutesChange = focusViewModel::updateCustomMinutes,
                 onTagChange = focusViewModel::updateTag,
+                onSelectSound = focusViewModel::selectSound,
+                onSelectTheme = focusViewModel::selectTheme,
                 onToggleStrictMode = focusViewModel::toggleStrictModeSelection,
                 onStartClick = {
                     val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -232,6 +235,8 @@ private fun FocusFlowNavigationHost() {
                 onSelectPresetMinutes = focusViewModel::selectPresetMinutes,
                 onCustomMinutesChange = focusViewModel::updateCustomMinutes,
                 onTagChange = focusViewModel::updateTag,
+                onSelectSound = focusViewModel::selectSound,
+                onSelectTheme = focusViewModel::selectTheme,
                 onToggleStrictMode = focusViewModel::toggleStrictModeSelection,
                 onStartClick = focusViewModel::requestStartSession,
                 onConfirmStrictStart = focusViewModel::confirmStartStrictSession,
@@ -245,5 +250,6 @@ private fun FocusFlowNavigationHost() {
                 modifier = contentModifier
             )
         }
+    }
     }
 }

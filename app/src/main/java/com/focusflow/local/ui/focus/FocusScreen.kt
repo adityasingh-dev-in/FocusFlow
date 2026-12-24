@@ -8,6 +8,8 @@ package com.focusflow.local.ui.focus
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +40,7 @@ import com.focusflow.local.ui.components.FocusCard
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowDimensions
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FocusScreen(
     uiState: FocusUiState,
@@ -45,6 +48,8 @@ fun FocusScreen(
     onSelectPresetMinutes: (Int) -> Unit,
     onCustomMinutesChange: (String) -> Unit,
     onTagChange: (String) -> Unit,
+    onSelectSound: (String) -> Unit,
+    onSelectTheme: (String) -> Unit,
     onToggleStrictMode: () -> Unit,
     onStartClick: () -> Unit,
     onConfirmStrictStart: () -> Unit,
@@ -201,6 +206,52 @@ fun FocusScreen(
                 style = MaterialTheme.typography.labelMedium,
                 color = FocusFlowColors.TextSecondary
             )
+        }
+
+        FocusCard {
+            Text(
+                text = stringResource(R.string.focus_sound_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = FocusFlowColors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val sounds = listOf(
+                    Constants.SOUND_OFF to R.string.focus_sound_off,
+                    Constants.SOUND_RAIN to R.string.focus_sound_rain,
+                    Constants.SOUND_WHITE_NOISE to R.string.focus_sound_white_noise,
+                    Constants.SOUND_LOFI to R.string.focus_sound_lofi
+                )
+                sounds.forEach { (soundId, labelRes) ->
+                    FilterChip(
+                        selected = uiState.selectedSound == soundId,
+                        onClick = { onSelectSound(soundId) },
+                        label = { Text(stringResource(labelRes)) }
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.focus_theme_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = FocusFlowColors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val themes = listOf(
+                    Constants.THEME_MIDNIGHT to R.string.theme_midnight,
+                    Constants.THEME_FOREST to R.string.theme_forest,
+                    Constants.THEME_OCEAN to R.string.theme_ocean,
+                    Constants.THEME_EMBER to R.string.theme_ember
+                )
+                themes.forEach { (themeId, labelRes) ->
+                    FilterChip(
+                        selected = uiState.selectedThemeId == themeId,
+                        onClick = { onSelectTheme(themeId) },
+                        label = { Text(stringResource(labelRes)) }
+                    )
+                }
+            }
         }
 
         FocusCard {

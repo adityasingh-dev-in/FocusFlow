@@ -243,6 +243,7 @@ class TimerManager(
     private suspend fun finishSession(state: ActiveTimerState, outcome: String) {
         cancelCompletionAlarm()
         prefs.clearActiveTimer()
+        SoundService.stop(context)
 
         val endedAtMs = System.currentTimeMillis()
         val actualMs = if (state.mode == Prefs.MODE_STOPWATCH) {

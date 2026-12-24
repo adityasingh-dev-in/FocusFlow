@@ -31,5 +31,7 @@ data class FocusUiState(
     val streakDays: Int = 0,
     val recentSessions: List<FocusSession> = emptyList(),
     val showExactAlarmFallbackNote: Boolean = false,
-    val showNotificationPermissionNote: Boolean = false
+    val showNotificationPermissionNote: Boolean = false,
+    val selectedSound: String = Constants.SOUND_OFF,
+    val selectedThemeId: String = Constants.THEME_MIDNIGHT
 )

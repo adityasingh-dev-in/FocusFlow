@@ -128,6 +128,22 @@
     <string name="overlay_btn_continue">Continue (5 min grace)</string>
     <string name="overlay_btn_close_app">Close App</string>
 
+    <!-- Phase 8 Focus sounds and themes -->
+    <string name="focus_sound_title">Focus sound</string>
+    <string name="focus_sound_off">Off</string>
+    <string name="focus_sound_rain">Rain</string>
+    <string name="focus_sound_white_noise">White Noise</string>
+    <string name="focus_sound_lofi">Lo-Fi Pad</string>
+    <string name="focus_theme_title">Theme (all free)</string>
+    <string name="theme_midnight">Midnight</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_ocean">Ocean</string>
+    <string name="theme_ember">Ember</string>
+    <string name="notif_channel_sound_name">Focus Sounds</string>
+    <string name="notif_channel_sound_desc">Plays ambient focus audio in the background while a session runs.</string>
+    <string name="notif_sound_playing_title">Focus sound playing</string>
+    <string name="notif_sound_playing_text">Playing %1$s · stops with your session.</string>
+
     <!-- Phase 5 Strict Mode and Emergency Exit -->
     <string name="device_admin_description">Helps prevent accidental uninstall of FocusFlow during Strict Mode. Turn it off here before uninstalling.</string>
     <string name="device_admin_disable_warning">Turning off Device Admin removes uninstall protection during Strict Mode.</string>
