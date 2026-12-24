@@ -97,6 +97,22 @@
     <string name="limits_dialog_clear">Remove limit</string>
     <string name="limits_dialog_cancel">Cancel</string>
     <string name="limits_safety_note">Dialer, emergency calling, launcher, keyboard, System UI, and FocusFlow are never blocked.</string>
+    <string name="limits_whitelist_mode_title">Whitelist mode during Focus</string>
+    <string name="limits_whitelist_mode_desc">Block everything except protected apps and apps not marked Block in Focus.</string>
+    <string name="limits_whitelist_on">On</string>
+    <string name="limits_whitelist_off">Off</string>
+
+    <!-- Phase 4 Accessibility service and overlay -->
+    <string name="accessibility_service_description">Detects which app is open so FocusFlow can enforce your daily limits and focus blocks. Screen text is never logged, stored, or sent.</string>
+    <string name="overlay_blocked_title">App blocked by FocusFlow</string>
+    <string name="overlay_reason_daily_limit">You reached your daily limit of %1$d min for this app.</string>
+    <string name="overlay_reason_focus">This app is blocked during your active focus session.</string>
+    <string name="overlay_reason_whitelist">Whitelist mode is active during this focus session.</string>
+    <string name="overlay_breathe_title">Pause &amp; Breathe</string>
+    <string name="overlay_breathe_countdown">Take a breath… %1$d s</string>
+    <string name="overlay_breathe_ready">Do you still want to open this app?</string>
+    <string name="overlay_btn_continue">Continue (5 min grace)</string>
+    <string name="overlay_btn_close_app">Close App</string>
 
     <!-- Phase 1 Stats screen -->
     <string name="stats_screen_title">Stats</string>

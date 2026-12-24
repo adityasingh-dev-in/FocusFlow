@@ -1,6 +1,6 @@
 # FocusFlow Architecture
 
-## Current Structure (Phase 3)
+## Current Structure (Phase 4)
 ```text
 FocusFlow/
 ├── AGENTS.md                        Permanent coding rules
@@ -17,11 +17,13 @@ FocusFlow/
     ├── proguard-rules.pro           R8 rules placeholder
     └── src/
         ├── main/
-        │   ├── AndroidManifest.xml  Phase 2-3 permissions + <queries> + TimerAlarmReceiver
+        │   ├── AndroidManifest.xml  Permissions, <queries>, TimerAlarmReceiver, AccessibilityService
         │   ├── res/
         │   │   ├── values/strings.xml
         │   │   ├── values/themes.xml
-        │   │   └── xml/data_extraction_rules.xml
+        │   │   └── xml/
+        │   │       ├── data_extraction_rules.xml
+        │   │       └── accessibility_service_config.xml
         │   └── java/com/focusflow/local/
         │       ├── FocusFlowApp.kt          Manual DI root (local DB, Prefs, timer, usage)
         │       ├── MainActivity.kt          Navigation bar & ON_RESUME permission refresh
@@ -32,7 +34,7 @@ FocusFlow/
         │       │   ├── Entities.kt          Room tables (100% local SQLite)
         │       │   ├── AppDao.kt            Local SQL queries
         │       │   ├── AppDatabase.kt       Room DB (no destructive migration)
-        │       │   └── Prefs.kt             Active timer persistence
+        │       │   └── Prefs.kt             Active timer & whitelist mode persistence
         │       ├── focus/
         │       │   ├── StreakCalculator.kt  Pure Kotlin streak math (unit tested)
         │       │   ├── TimerNotifications.kt Ongoing/done notifications
@@ -42,6 +44,10 @@ FocusFlow/
         │       │   ├── UsageEventCalculator.kt Pure resume/pause pairing (unit tested)
         │       │   ├── UsageMonitor.kt      UsageStatsManager.queryEvents wrapper
         │       │   └── InstalledAppsLoader.kt Launchable apps + protected app detection
+        │       ├── blocking/
+        │       │   ├── BlockRules.kt        Pure Kotlin block decision engine (unit tested)
+        │       │   ├── BlockOverlay.kt      TYPE_ACCESSIBILITY_OVERLAY blocked/breathe views
+        │       │   └── FocusAccessibilityService.kt Active-app monitor & 10s recheck loop
         │       └── ui/
         │           ├── theme/Theme.kt       Colors, typography (tnum), shapes
         │           ├── components/FocusCard.kt
@@ -51,19 +57,18 @@ FocusFlow/
         │           └── stats/StatsScreen.kt
         └── test/java/com/focusflow/local/
             ├── focus/StreakCalculatorTest.kt
-            └── usage/UsageEventCalculatorTest.kt
+            ├── usage/UsageEventCalculatorTest.kt
+            └── blocking/BlockRulesTest.kt
 ```
 
-## Data Flow (Phase 3)
+## Data Flow (Phase 4)
 All data is stored locally on the device in Room SQLite (`focusflow.db`) and `SharedPreferences` (`focusflow_prefs`). There is no login, logout, or remote database.
-- `FocusScreen` renders `FocusUiState` and sends events to `FocusViewModel`.
-- `LimitsScreen` renders `LimitsUiState` and sends events to `LimitsViewModel`, which combines `InstalledAppsLoader`, `UsageMonitor`, and `AppDao.observeAppRules()`. `MainActivity` refreshes `LimitsViewModel` on every `ON_RESUME`.
+- `FocusAccessibilityService` observes active window packages (never reading/logging screen text), checks rules every 10 seconds with `BlockRules.evaluate(...)`, and displays `BlockOverlay` via `TYPE_ACCESSIBILITY_OVERLAY`.
+- `LimitsScreen` displays permissions, whitelist mode toggle, and per-app limits/toggles backed by `LimitsViewModel`.
 
 ## To Change X, Edit Y
-- **Timer presets or Pomodoro durations**: `core/Constants.kt`
-- **Database schema**: `data/Entities.kt` (must bump `DATABASE_VERSION` in `core/Constants.kt` and add a `Migration` in `data/AppDatabase.kt`)
-- **Usage event pairing / midnight clamping**: `usage/UsageEventCalculator.kt`
-- **Protected system apps (Rule 12)**: `usage/InstalledAppsLoader.kt`
-- **Colors, borders, or corner radii**: `ui/theme/Theme.kt`
-- **UI text or notification copy**: `res/values/strings.xml`
-- **Library versions**: `gradle/libs.versions.toml`
+- **Blocking decision rules / safety end-time check**: `blocking/BlockRules.kt`
+- **Overlay layout or buttons**: `blocking/BlockOverlay.kt`
+- **10-second recheck interval or grace period**: `core/Constants.kt`
+- **Database schema**: `data/Entities.kt` (must bump `DATABASE_VERSION` and add a `Migration`)
+- **UI text**: `res/values/strings.xml`

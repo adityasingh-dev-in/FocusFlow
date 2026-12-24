@@ -100,6 +100,14 @@ class Prefs(context: Context) {
             .apply()
     }
 
+    fun isWhitelistModeEnabled(): Boolean {
+        return prefs.getBoolean(KEY_WHITELIST_MODE_ENABLED, false)
+    }
+
+    fun setWhitelistModeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_WHITELIST_MODE_ENABLED, enabled).apply()
+    }
+
     companion object {
         const val MODE_TIMER = "TIMER"
         const val MODE_STOPWATCH = "STOPWATCH"
@@ -124,5 +132,6 @@ class Prefs(context: Context) {
         private const val KEY_ELAPSED_BEFORE_PAUSE_MS = "timer_elapsed_before_pause_ms"
         private const val KEY_POMODORO_CYCLE = "timer_pomodoro_cycle"
         private const val KEY_WAS_STRICT = "timer_was_strict"
+        private const val KEY_WHITELIST_MODE_ENABLED = "whitelist_mode_enabled"
     }
 }

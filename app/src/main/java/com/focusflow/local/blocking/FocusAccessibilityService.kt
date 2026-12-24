@@ -1,0 +1,211 @@
+/*
+ * File: app/src/main/java/com/focusflow/local/blocking/FocusAccessibilityService.kt
+ * Purpose: Monitors the active app package and enforces daily limits and focus blocks via BlockOverlay.
+ * Called by: Android Accessibility framework when bound.
+ * What can break it: Never log, store, or send text read from the screen (Rule 11).
+ * Always keep protected system packages (Rule 12) unblocked.
+ */
+package com.focusflow.local.blocking
+
+import android.accessibilityservice.AccessibilityService
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.telecom.TelecomManager
+import android.view.accessibility.AccessibilityEvent
+import com.focusflow.local.FocusFlowApp
+import com.focusflow.local.R
+import com.focusflow.local.core.Constants
+import com.focusflow.local.data.AppRule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+class FocusAccessibilityService : AccessibilityService() {
+
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private lateinit var overlay: BlockOverlay
+    private var cachedRulesByPackage: Map<String, AppRule> = emptyMap()
+    private val graceUntilByPackage = mutableMapOf<String, Long>()
+    private var currentPackageName: String? = null
+    private var recheckRunning = false
+
+    private val recheckRunnable = object : Runnable {
+        override fun run() {
+            val activePkg = currentPackageName
+            if (activePkg != null) {
+                evaluatePackage(activePkg)
+                mainHandler.postDelayed(this, Constants.USAGE_RECHECK_INTERVAL_MS)
+            } else {
+                recheckRunning = false
+            }
+        }
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        overlay = BlockOverlay(this)
+        val app = applicationContext as? FocusFlowApp ?: return
+        serviceScope.launch {
+            app.database.appDao().observeAppRules().collect { rules ->
+                cachedRulesByPackage = rules.associateBy { it.packageName }
+            }
+        }
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event == null) {
+            return
+        }
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            event.eventType != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+        ) {
+            return
+        }
+        // Only inspect the package name; never read, log, or store arbitrary screen text (Rule 11).
+        val packageName = event.packageName?.toString() ?: return
+        if (packageName == currentPackageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            return
+        }
+        currentPackageName = packageName
+        evaluatePackage(packageName)
+        ensureRecheckScheduled()
+    }
+
+    override fun onInterrupt() {
+        stopRecheck()
+        if (::overlay.isInitialized) {
+            overlay.dismiss()
+        }
+    }
+
+    override fun onDestroy() {
+        stopRecheck()
+        if (::overlay.isInitialized) {
+            overlay.dismiss()
+        }
+        serviceScope.cancel()
+        super.onDestroy()
+    }
+
+    private fun ensureRecheckScheduled() {
+        if (!recheckRunning) {
+            recheckRunning = true
+            mainHandler.postDelayed(recheckRunnable, Constants.USAGE_RECHECK_INTERVAL_MS)
+        }
+    }
+
+    private fun stopRecheck() {
+        mainHandler.removeCallbacks(recheckRunnable)
+        recheckRunning = false
+    }
+
+    private fun evaluatePackage(packageName: String) {
+        val app = applicationContext as? FocusFlowApp ?: return
+        val protectedPackages = resolveProtectedPackages()
+        if (protectedPackages.contains(packageName)) {
+            mainHandler.post { overlay.dismiss() }
+            return
+        }
+
+        val rule = cachedRulesByPackage[packageName]
+        val activeTimer = app.prefs.readActiveTimer()
+        val nowWallMs = System.currentTimeMillis()
+        val whitelistEnabled = app.prefs.isWhitelistModeEnabled()
+        val graceUntilMs = graceUntilByPackage[packageName]
+
+        // Only query usage stats if this app actually has a daily limit configured.
+        val usedMinutesToday = if (rule?.dailyLimitMinutes != null) {
+            app.usageMonitor.queryTodayUsedMinutes()[packageName] ?: 0
+        } else {
+            0
+        }
+
+        val decision = BlockRules.evaluate(
+            BlockContext(
+                packageName = packageName,
+                protectedPackages = protectedPackages,
+                rule = rule,
+                usedMinutesToday = usedMinutesToday,
+                isFocusSessionActive = activeTimer != null && !activeTimer.isPaused,
+                focusEndTimeWallMs = activeTimer?.endTimeWallMs ?: 0L,
+                nowWallMs = nowWallMs,
+                whitelistModeEnabled = whitelistEnabled,
+                graceUntilMs = graceUntilMs
+            )
+        )
+
+        mainHandler.post {
+            when (decision) {
+                BlockDecision.Allow -> overlay.dismiss()
+                is BlockDecision.BlockDailyLimit -> {
+                    overlay.showBlocked(
+                        packageName = packageName,
+                        message = getString(R.string.overlay_reason_daily_limit, decision.limitMinutes),
+                        onCloseApp = { performGlobalAction(GLOBAL_ACTION_HOME) }
+                    )
+                }
+                BlockDecision.BlockFocusSession -> {
+                    overlay.showBlocked(
+                        packageName = packageName,
+                        message = getString(R.string.overlay_reason_focus),
+                        onCloseApp = { performGlobalAction(GLOBAL_ACTION_HOME) }
+                    )
+                }
+                BlockDecision.BlockWhitelistMode -> {
+                    overlay.showBlocked(
+                        packageName = packageName,
+                        message = getString(R.string.overlay_reason_whitelist),
+                        onCloseApp = { performGlobalAction(GLOBAL_ACTION_HOME) }
+                    )
+                }
+                is BlockDecision.PauseAndBreathe -> {
+                    overlay.showPauseAndBreathe(
+                        packageName = packageName,
+                        delaySeconds = decision.delaySec,
+                        onContinue = {
+                            graceUntilByPackage[packageName] =
+                                System.currentTimeMillis() + Constants.MINDFUL_GRACE_PERIOD_MS
+                        },
+                        onCloseApp = { performGlobalAction(GLOBAL_ACTION_HOME) }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun resolveProtectedPackages(): Set<String> {
+        val protectedSet = mutableSetOf(
+            packageName,
+            Constants.SYSTEM_UI_PACKAGE_NAME
+        )
+        val telecomManager = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        telecomManager?.defaultDialerPackage?.let { protectedSet.add(it) }
+
+        val homeIntent = Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) }
+        val homeResolve = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.resolveActivity(homeIntent, PackageManager.ResolveInfoFlags.of(0L))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.resolveActivity(homeIntent, 0)
+        }
+        homeResolve?.activityInfo?.packageName?.let { protectedSet.add(it) }
+
+        val defaultIme = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.DEFAULT_INPUT_METHOD
+        )
+        defaultIme?.substringBefore('/')?.takeIf { it.isNotBlank() }?.let {
+            protectedSet.add(it)
+        }
+        return protectedSet
+    }
+}

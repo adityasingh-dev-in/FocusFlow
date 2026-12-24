@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 4 — Accessibility service, overlay blocker, and app limits
+- Added `res/xml/accessibility_service_config.xml` (`flagReportViewIds`, `notificationTimeout="150"`, both window event types).
+- Registered `FocusAccessibilityService` in `AndroidManifest.xml` with `BIND_ACCESSIBILITY_SERVICE`.
+- Added pure Kotlin `blocking/BlockRules.kt` and unit tests in `BlockRulesTest.kt` (protected apps, daily limits, grace period, focus session end-time safety check, whitelist mode, mindful delay).
+- Added `blocking/BlockOverlay.kt` using `TYPE_ACCESSIBILITY_OVERLAY` (no "Display over other apps" permission required) with Blocked and 5-second "Pause & Breathe" screens.
+- Added `blocking/FocusAccessibilityService.kt` with 10-second active-app rechecks and zero screen-text logging/storage (Rule 11).
+- Added whitelist mode toggle to `Prefs.kt`, `LimitsUiState.kt`, `LimitsViewModel.kt`, `LimitsScreen.kt`, and `MainActivity.kt`.
+- Note: No new libraries were added. Build and device checks are pending JDK 17 and Android SDK installation.
+
 ### Phase 3 — Permissions, usage monitor, and Limits list
 - Added `PACKAGE_USAGE_STATS` and `<queries>` (launcher apps only, no `QUERY_ALL_PACKAGES`) to `AndroidManifest.xml`.
 - Added `PermissionChecker.kt` for Usage Access, Accessibility, Notifications, and App Info (Android 13+ restricted setting help).

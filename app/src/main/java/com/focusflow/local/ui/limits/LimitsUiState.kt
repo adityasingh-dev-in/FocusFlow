@@ -20,6 +20,7 @@ data class AppLimitItem(
 
 data class LimitsUiState(
     val permissions: PermissionStatus = PermissionStatus(),
+    val whitelistModeEnabled: Boolean = false,
     val searchQuery: String = "",
     val apps: List<AppLimitItem> = emptyList(),
     val showAccessibilityExplanationDialog: Boolean = false,

@@ -94,7 +94,8 @@ private fun FocusFlowNavigationHost() {
             permissionChecker = app.permissionChecker,
             usageMonitor = app.usageMonitor,
             appsLoader = app.installedAppsLoader,
-            dao = app.database.appDao()
+            dao = app.database.appDao(),
+            prefs = app.prefs
         )
     )
 
@@ -173,6 +174,7 @@ private fun FocusFlowNavigationHost() {
             Constants.ROUTE_LIMITS -> LimitsScreen(
                 uiState = limitsUiState,
                 onSearchQueryChange = limitsViewModel::updateSearchQuery,
+                onToggleWhitelistMode = limitsViewModel::toggleWhitelistMode,
                 onUsageAccessClick = limitsViewModel::onUsageAccessClick,
                 onAccessibilityClick = limitsViewModel::onAccessibilityClick,
                 onNotificationsClick = limitsViewModel::onNotificationsClick,

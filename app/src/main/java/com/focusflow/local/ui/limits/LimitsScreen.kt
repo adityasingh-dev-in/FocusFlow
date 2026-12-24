@@ -36,6 +36,7 @@ import com.focusflow.local.ui.theme.FocusFlowDimensions
 fun LimitsScreen(
     uiState: LimitsUiState,
     onSearchQueryChange: (String) -> Unit,
+    onToggleWhitelistMode: () -> Unit,
     onUsageAccessClick: () -> Unit,
     onAccessibilityClick: () -> Unit,
     onNotificationsClick: () -> Unit,
@@ -92,6 +93,44 @@ fun LimitsScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = FocusFlowColors.StrictRed
                 )
+            }
+        }
+
+        item {
+            FocusCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text(
+                            text = stringResource(R.string.limits_whitelist_mode_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = FocusFlowColors.TextPrimary
+                        )
+                        Text(
+                            text = stringResource(R.string.limits_whitelist_mode_desc),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = FocusFlowColors.TextSecondary
+                        )
+                    }
+                    FilterChip(
+                        selected = uiState.whitelistModeEnabled,
+                        onClick = onToggleWhitelistMode,
+                        label = {
+                            Text(
+                                stringResource(
+                                    if (uiState.whitelistModeEnabled) {
+                                        R.string.limits_whitelist_on
+                                    } else {
+                                        R.string.limits_whitelist_off
+                                    }
+                                )
+                            )
+                        }
+                    )
+                }
             }
         }
 

@@ -13,6 +13,7 @@ import com.focusflow.local.core.Constants
 import com.focusflow.local.core.PermissionChecker
 import com.focusflow.local.data.AppDao
 import com.focusflow.local.data.AppRule
+import com.focusflow.local.data.Prefs
 import com.focusflow.local.usage.InstalledAppInfo
 import com.focusflow.local.usage.InstalledAppsLoader
 import com.focusflow.local.usage.UsageMonitor
@@ -28,7 +29,8 @@ class LimitsViewModel(
     private val permissionChecker: PermissionChecker,
     private val usageMonitor: UsageMonitor,
     private val appsLoader: InstalledAppsLoader,
-    private val dao: AppDao
+    private val dao: AppDao,
+    private val prefs: Prefs
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LimitsUiState())
@@ -45,7 +47,14 @@ class LimitsViewModel(
 
     fun refresh() {
         val status = permissionChecker.checkAll()
-        _uiState.update { it.copy(permissions = status, settingsOpenError = false) }
+        val whitelist = prefs.isWhitelistModeEnabled()
+        _uiState.update {
+            it.copy(
+                permissions = status,
+                whitelistModeEnabled = whitelist,
+                settingsOpenError = false
+            )
+        }
 
         viewModelScope.launch {
             val (apps, usage) = withContext(Dispatchers.IO) {
@@ -58,6 +67,12 @@ class LimitsViewModel(
             cachedUsageMinutes = usage
             rebuildAppItems()
         }
+    }
+
+    fun toggleWhitelistMode() {
+        val next = !_uiState.value.whitelistModeEnabled
+        prefs.setWhitelistModeEnabled(next)
+        _uiState.update { it.copy(whitelistModeEnabled = next) }
     }
 
     fun updateSearchQuery(query: String) {
@@ -209,11 +224,12 @@ class LimitsViewModel(
         private val permissionChecker: PermissionChecker,
         private val usageMonitor: UsageMonitor,
         private val appsLoader: InstalledAppsLoader,
-        private val dao: AppDao
+        private val dao: AppDao,
+        private val prefs: Prefs
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return LimitsViewModel(permissionChecker, usageMonitor, appsLoader, dao) as T
+            return LimitsViewModel(permissionChecker, usageMonitor, appsLoader, dao, prefs) as T
         }
     }
 }

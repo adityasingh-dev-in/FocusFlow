@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   File: app/src/main/AndroidManifest.xml
-  Purpose: Declares FocusFlow's app class, main activity, Phase 2-3 permissions, and launcher queries.
-  Called by: Android OS when installing, launching, querying installed apps, firing alarms, or rebooting.
-  What can break it: Removing <queries> hides installed apps on Android 11+ without QUERY_ALL_PACKAGES;
-  allowBackup must stay false because a YouTube API key may be stored later.
+  Purpose: Declares FocusFlow's app class, main activity, permissions, queries, receiver, and accessibility service.
+  Called by: Android OS when installing, launching, querying apps, firing alarms, rebooting, or binding accessibility.
+  What can break it: Removing BIND_ACCESSIBILITY_SERVICE stops Android from offering FocusFlow in Accessibility Settings.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -54,6 +53,20 @@
                 <action android:name="com.focusflow.local.ACTION_TIMER_FINISHED" />
             </intent-filter>
         </receiver>
+
+        <!-- Phase 4 Accessibility Service for app limits and overlays (uses TYPE_ACCESSIBILITY_OVERLAY). -->
+        <service
+            android:name=".blocking.FocusAccessibilityService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
     </application>
 
 </manifest>
