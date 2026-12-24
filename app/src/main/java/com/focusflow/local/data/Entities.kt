@@ -73,3 +73,10 @@ data class DailyUsage(
     val packageName: String,
     val minutes: Int
 )
+
+@Entity(tableName = "allowed_channels")
+data class AllowedChannel(
+    @PrimaryKey
+    val channelName: String,
+    val addedAtMs: Long
+)

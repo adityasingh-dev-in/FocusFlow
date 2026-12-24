@@ -1,0 +1,171 @@
+/*
+ * File: app/src/main/java/com/focusflow/local/ui/stats/StatsViewModel.kt
+ * Purpose: Aggregates 7-day study vs. distracting time and manages Reels/channel filter settings.
+ * Called by: MainActivity and StatsScreen.
+ * What can break it: All Room queries run off the main thread via coroutines.
+ */
+package com.focusflow.local.ui.stats
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.focusflow.local.core.Constants
+import com.focusflow.local.data.AllowedChannel
+import com.focusflow.local.data.AppDao
+import com.focusflow.local.data.DailyUsage
+import com.focusflow.local.data.FocusSession
+import com.focusflow.local.data.Prefs
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class StatsViewModel(
+    private val dao: AppDao,
+    private val prefs: Prefs
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(loadInitialToggles())
+    val uiState: StateFlow<StatsUiState> = _uiState.asStateFlow()
+
+    init {
+        observeStats()
+        observeAllowedChannels()
+    }
+
+    fun toggleReelsSetting(prefKey: String) {
+        val next = !prefs.getReelsToggle(prefKey)
+        prefs.setReelsToggle(prefKey, next)
+        _uiState.update { state ->
+            when (prefKey) {
+                Prefs.KEY_BLOCK_YT_SHORTS -> state.copy(blockYouTubeShorts = next)
+                Prefs.KEY_BLOCK_IG_REELS -> state.copy(blockInstagramReels = next)
+                Prefs.KEY_BLOCK_SNAP_SPOTLIGHT -> state.copy(blockSnapchatSpotlight = next)
+                Prefs.KEY_BLOCK_FB_REELS -> state.copy(blockFacebookReels = next)
+                else -> state
+            }
+        }
+    }
+
+    fun toggleYouTubeStudyMode() {
+        val next = !prefs.isYouTubeStudyModeEnabled()
+        prefs.setYouTubeStudyModeEnabled(next)
+        _uiState.update { it.copy(youTubeStudyModeEnabled = next) }
+    }
+
+    fun updateChannelInput(input: String) {
+        _uiState.update { it.copy(channelInput = input) }
+    }
+
+    fun addAllowedChannel() {
+        val clean = _uiState.value.channelInput.trim()
+        if (clean.isEmpty()) {
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.upsertAllowedChannel(AllowedChannel(channelName = clean, addedAtMs = System.currentTimeMillis()))
+        }
+        _uiState.update { it.copy(channelInput = "") }
+    }
+
+    fun removeAllowedChannel(channelName: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.deleteAllowedChannel(channelName)
+        }
+    }
+
+    private fun loadInitialToggles(): StatsUiState {
+        return StatsUiState(
+            blockYouTubeShorts = prefs.getReelsToggle(Prefs.KEY_BLOCK_YT_SHORTS),
+            blockInstagramReels = prefs.getReelsToggle(Prefs.KEY_BLOCK_IG_REELS),
+            blockSnapchatSpotlight = prefs.getReelsToggle(Prefs.KEY_BLOCK_SNAP_SPOTLIGHT),
+            blockFacebookReels = prefs.getReelsToggle(Prefs.KEY_BLOCK_FB_REELS),
+            youTubeStudyModeEnabled = prefs.isYouTubeStudyModeEnabled()
+        )
+    }
+
+    private fun observeStats() {
+        val today = LocalDate.now()
+        val fromDate = today.minusDays((Constants.STATS_CHART_DAYS - 1).toLong())
+        val fromDateIso = fromDate.toString()
+        val zone = ZoneId.systemDefault()
+
+        viewModelScope.launch {
+            combine(
+                dao.observeCompletedSessions(),
+                dao.observeDailyUsageSince(fromDateIso),
+                dao.observeAppRules()
+            ) { sessions, usageRows, rules ->
+                val distractingPackages = rules.filter { it.isDistracting }.map { it.packageName }.toSet()
+                buildSevenDayBars(sessions, usageRows, distractingPackages, today, zone)
+            }.collect { bars ->
+                _uiState.update { state ->
+                    state.copy(
+                        bars = bars,
+                        totalStudyMinutes = bars.sumOf { it.studyMinutes },
+                        totalDistractingMinutes = bars.sumOf { it.distractingMinutes }
+                    )
+                }
+            }
+        }
+    }
+
+    private fun observeAllowedChannels() {
+        viewModelScope.launch {
+            dao.observeAllowedChannels().collect { list ->
+                _uiState.update { state ->
+                    state.copy(allowedChannels = list.map { it.channelName })
+                }
+            }
+        }
+    }
+
+    private fun buildSevenDayBars(
+        sessions: List<FocusSession>,
+        usageRows: List<DailyUsage>,
+        distractingPackages: Set<String>,
+        today: LocalDate,
+        zone: ZoneId
+    ): List<DailyStatBar> {
+        val studyByDate = mutableMapOf<String, Int>()
+        for (session in sessions) {
+            val dateIso = Instant.ofEpochMilli(session.endedAtMs).atZone(zone).toLocalDate().toString()
+            studyByDate[dateIso] = (studyByDate[dateIso] ?: 0) + session.actualMinutes
+        }
+
+        val distractingByDate = mutableMapOf<String, Int>()
+        for (row in usageRows) {
+            if (distractingPackages.contains(row.packageName)) {
+                distractingByDate[row.dateIso] = (distractingByDate[row.dateIso] ?: 0) + row.minutes
+            }
+        }
+
+        return (Constants.STATS_CHART_DAYS - 1 downTo 0).map { daysAgo ->
+            val date = today.minusDays(daysAgo.toLong())
+            val iso = date.toString()
+            DailyStatBar(
+                dayLabel = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(3),
+                studyMinutes = studyByDate[iso] ?: 0,
+                distractingMinutes = distractingByDate[iso] ?: 0
+            )
+        }
+    }
+
+    class Factory(
+        private val dao: AppDao,
+        private val prefs: Prefs
+    ) : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return StatsViewModel(dao, prefs) as T
+        }
+    }
+}

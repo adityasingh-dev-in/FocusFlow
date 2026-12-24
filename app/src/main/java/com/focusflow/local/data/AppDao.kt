@@ -72,4 +72,15 @@ interface AppDao {
 
     @Query("SELECT * FROM daily_usage WHERE dateIso >= :fromDateIso ORDER BY dateIso ASC")
     fun observeDailyUsageSince(fromDateIso: String): Flow<List<DailyUsage>>
+
+    // --- Allowed YouTube channels (Phase 7) ---
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAllowedChannel(channel: AllowedChannel)
+
+    @Query("DELETE FROM allowed_channels WHERE channelName = :channelName")
+    suspend fun deleteAllowedChannel(channelName: String)
+
+    @Query("SELECT * FROM allowed_channels ORDER BY channelName ASC")
+    fun observeAllowedChannels(): Flow<List<AllowedChannel>>
 }

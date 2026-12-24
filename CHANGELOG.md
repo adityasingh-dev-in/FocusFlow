@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Phase 7 — Reels/Shorts blockers, YouTube channel filter, and 7-day Stats chart
+- Bumped `DATABASE_VERSION` to `2` with manual `MIGRATION_1_2` adding the `allowed_channels` table (no destructive migration).
+- Added `blocking/ReelsDetector.kt` + `ReelsDetectorTest.kt` (player view-ID matching only for YouTube Shorts, Instagram Reels, Snapchat Spotlight, Facebook Reels; 1.5s Back debounce).
+- Added `blocking/ChannelFilter.kt` + `ChannelFilterTest.kt` (in-memory YouTube channel comparison against allowed list; zero screen-text logging).
+- Wired both detectors into `FocusAccessibilityService.kt`.
+- Added `StatsUiState.kt`, `StatsViewModel.kt`, and full `StatsScreen.kt` with native Compose `Canvas` 7-day Study vs. Distracting bar chart, Reels/Shorts toggles, and allowed channel management.
+
 ### Phase 6 — YouTube RSS sync and embedded Study player
 - Added `INTERNET` permission to `AndroidManifest.xml` (used solely for YouTube RSS sync and embedded player).
 - Added `youtube/LinkParser.kt` + `LinkParserTest.kt` (supports playlist ID/URL and `UC...` channel ID; rejects `@handles` clearly).

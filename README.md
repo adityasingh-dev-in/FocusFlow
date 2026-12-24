@@ -3,7 +3,7 @@
 Local-only Android focus app built with Kotlin, Jetpack Compose, and Material 3. No ads, no analytics, no paywall, and no login required.
 
 ## Status
-Currently at **Phase 6 scaffold** (plus GitHub Actions cloud build workflow `.github/workflows/android-build.yml`). Source code has **not yet been compiled** locally because JDK 17 and the Android SDK are not installed.
+Currently at **Phase 7 scaffold** (plus GitHub Actions cloud build workflow `.github/workflows/android-build.yml`). All commits are stored locally in git (`d:\vibe-projects\FocusFlow`); nothing has been pushed to any remote repository.
 
 All database tables and queries stay 100% on-device in local SQLite (`focusflow.db`). There is no login, logout, or online database.
 

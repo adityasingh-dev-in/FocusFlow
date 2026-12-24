@@ -108,6 +108,18 @@ class Prefs(context: Context) {
         prefs.edit().putBoolean(KEY_WHITELIST_MODE_ENABLED, enabled).apply()
     }
 
+    fun getReelsToggle(key: String): Boolean = prefs.getBoolean(key, false)
+
+    fun setReelsToggle(key: String, enabled: Boolean) {
+        prefs.edit().putBoolean(key, enabled).apply()
+    }
+
+    fun isYouTubeStudyModeEnabled(): Boolean = prefs.getBoolean(KEY_YOUTUBE_STUDY_MODE, false)
+
+    fun setYouTubeStudyModeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_YOUTUBE_STUDY_MODE, enabled).apply()
+    }
+
     companion object {
         const val MODE_TIMER = "TIMER"
         const val MODE_STOPWATCH = "STOPWATCH"
@@ -133,5 +145,10 @@ class Prefs(context: Context) {
         private const val KEY_POMODORO_CYCLE = "timer_pomodoro_cycle"
         private const val KEY_WAS_STRICT = "timer_was_strict"
         private const val KEY_WHITELIST_MODE_ENABLED = "whitelist_mode_enabled"
+        const val KEY_BLOCK_YT_SHORTS = "block_yt_shorts"
+        const val KEY_BLOCK_IG_REELS = "block_ig_reels"
+        const val KEY_BLOCK_SNAP_SPOTLIGHT = "block_snap_spotlight"
+        const val KEY_BLOCK_FB_REELS = "block_fb_reels"
+        private const val KEY_YOUTUBE_STUDY_MODE = "youtube_study_mode"
     }
 }

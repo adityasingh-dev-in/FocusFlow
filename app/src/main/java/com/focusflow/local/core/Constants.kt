@@ -11,7 +11,7 @@ object Constants {
 
     // Database
     const val DATABASE_NAME = "focusflow.db"
-    const val DATABASE_VERSION = 1
+    const val DATABASE_VERSION = 2
 
     // SharedPreferences
     const val PREFS_NAME = "focusflow_prefs"
@@ -70,6 +70,37 @@ object Constants {
 
     // Accessibility service class path used to check enabled state (service added in Phase 4)
     const val ACCESSIBILITY_SERVICE_CLASS = "com.focusflow.local.blocking.FocusAccessibilityService"
+
+    // Reels / Shorts / Spotlight package names and player-only view IDs (Rule 6).
+    // Match only player view IDs — never the plain word "shorts", which appears in normal menus.
+    const val PKG_YOUTUBE = "com.google.android.youtube"
+    const val PKG_INSTAGRAM = "com.instagram.android"
+    const val PKG_SNAPCHAT = "com.snapchat.android"
+    const val PKG_FACEBOOK = "com.facebook.katana"
+
+    val YOUTUBE_SHORTS_PLAYER_VIEW_IDS = setOf(
+        "com.google.android.youtube:id/reel_player_page_container",
+        "com.google.android.youtube:id/reel_recycler"
+    )
+    val INSTAGRAM_REELS_PLAYER_VIEW_IDS = setOf(
+        "com.instagram.android:id/clips_viewer_view_pager",
+        "com.instagram.android:id/clips_video_container"
+    )
+    val SNAPCHAT_SPOTLIGHT_PLAYER_VIEW_IDS = setOf(
+        "com.snapchat.android:id/spotlight_viewer_container",
+        "com.snapchat.android:id/spotlight_feed_recycler_view"
+    )
+    val FACEBOOK_REELS_PLAYER_VIEW_IDS = setOf(
+        "com.facebook.katana:id/reels_viewer_container",
+        "com.facebook.katana:id/fb_reels_pager"
+    )
+    val YOUTUBE_CHANNEL_NAME_VIEW_IDS = setOf(
+        "com.google.android.youtube:id/channel_name",
+        "com.google.android.youtube:id/owner_text"
+    )
+
+    // Stats chart window
+    const val STATS_CHART_DAYS = 7
 
     // YouTube RSS feed & player referrer base URL (prevents Error 153)
     const val YOUTUBE_PLAYER_BASE_URL = "https://com.focusflow.local"

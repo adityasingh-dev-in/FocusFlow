@@ -48,6 +48,7 @@ import com.focusflow.local.ui.focus.FocusViewModel
 import com.focusflow.local.ui.limits.LimitsScreen
 import com.focusflow.local.ui.limits.LimitsViewModel
 import com.focusflow.local.ui.stats.StatsScreen
+import com.focusflow.local.ui.stats.StatsViewModel
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowTheme
 import com.focusflow.local.ui.youtube.YouTubeScreen
@@ -102,10 +103,14 @@ private fun FocusFlowNavigationHost() {
     val youTubeViewModel: YouTubeViewModel = viewModel(
         factory = YouTubeViewModel.Factory(repository = app.youTubeRepository)
     )
+    val statsViewModel: StatsViewModel = viewModel(
+        factory = StatsViewModel.Factory(dao = app.database.appDao(), prefs = app.prefs)
+    )
 
     val focusUiState by focusViewModel.uiState.collectAsState()
     val limitsUiState by limitsViewModel.uiState.collectAsState()
     val youTubeUiState by youTubeViewModel.uiState.collectAsState()
+    val statsUiState by statsViewModel.uiState.collectAsState()
 
     // Recheck permissions and usage totals whenever the user returns from system Settings.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -212,7 +217,15 @@ private fun FocusFlowNavigationHost() {
                 onDismissLimitDialog = limitsViewModel::dismissLimitDialog,
                 modifier = contentModifier
             )
-            Constants.ROUTE_STATS -> StatsScreen(modifier = contentModifier)
+            Constants.ROUTE_STATS -> StatsScreen(
+                uiState = statsUiState,
+                onToggleReels = statsViewModel::toggleReelsSetting,
+                onToggleYouTubeStudyMode = statsViewModel::toggleYouTubeStudyMode,
+                onChannelInputChange = statsViewModel::updateChannelInput,
+                onAddChannel = statsViewModel::addAllowedChannel,
+                onRemoveChannel = statsViewModel::removeAllowedChannel,
+                modifier = contentModifier
+            )
             else -> FocusScreen(
                 uiState = focusUiState,
                 onSelectMode = focusViewModel::selectMode,

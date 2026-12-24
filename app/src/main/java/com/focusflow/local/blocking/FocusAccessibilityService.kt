@@ -21,6 +21,7 @@ import com.focusflow.local.FocusFlowApp
 import com.focusflow.local.R
 import com.focusflow.local.core.Constants
 import com.focusflow.local.data.AppRule
+import com.focusflow.local.data.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,9 +35,11 @@ class FocusAccessibilityService : AccessibilityService() {
 
     private lateinit var overlay: BlockOverlay
     private var cachedRulesByPackage: Map<String, AppRule> = emptyMap()
+    private var cachedAllowedChannels: Set<String> = emptySet()
     private val graceUntilByPackage = mutableMapOf<String, Long>()
     private var currentPackageName: String? = null
     private var recheckRunning = false
+    private var lastReelsBackMs = 0L
 
     private val recheckRunnable = object : Runnable {
         override fun run() {
@@ -59,6 +62,11 @@ class FocusAccessibilityService : AccessibilityService() {
                 cachedRulesByPackage = rules.associateBy { it.packageName }
             }
         }
+        serviceScope.launch {
+            app.database.appDao().observeAllowedChannels().collect { channels ->
+                cachedAllowedChannels = channels.map { it.channelName }.toSet()
+            }
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -72,12 +80,50 @@ class FocusAccessibilityService : AccessibilityService() {
         }
         // Only inspect the package name; never read, log, or store arbitrary screen text (Rule 11).
         val packageName = event.packageName?.toString() ?: return
+        checkReelsAndChannelFilters(packageName)
         if (packageName == currentPackageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             return
         }
         currentPackageName = packageName
         evaluatePackage(packageName)
         ensureRecheckScheduled()
+    }
+
+    private fun checkReelsAndChannelFilters(packageName: String) {
+        val app = applicationContext as? FocusFlowApp ?: return
+        val toggles = ReelsToggles(
+            blockYouTubeShorts = app.prefs.getReelsToggle(Prefs.KEY_BLOCK_YT_SHORTS),
+            blockInstagramReels = app.prefs.getReelsToggle(Prefs.KEY_BLOCK_IG_REELS),
+            blockSnapchatSpotlight = app.prefs.getReelsToggle(Prefs.KEY_BLOCK_SNAP_SPOTLIGHT),
+            blockFacebookReels = app.prefs.getReelsToggle(Prefs.KEY_BLOCK_FB_REELS)
+        )
+        val studyMode = app.prefs.isYouTubeStudyModeEnabled()
+        val anyReelsActive = toggles.blockYouTubeShorts ||
+            toggles.blockInstagramReels ||
+            toggles.blockSnapchatSpotlight ||
+            toggles.blockFacebookReels
+        if (!anyReelsActive && !studyMode) {
+            return
+        }
+
+        val root = rootInActiveWindow ?: return
+        val nowMs = System.currentTimeMillis()
+        val viewIds = ReelsDetector.collectViewIds(root)
+        if (ReelsDetector.shouldNavigateBack(packageName, viewIds, toggles, lastReelsBackMs, nowMs)) {
+            lastReelsBackMs = nowMs
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            return
+        }
+
+        if (packageName == Constants.PKG_YOUTUBE && studyMode &&
+            (nowMs - lastReelsBackMs) >= Constants.SHORTS_BACK_DEBOUNCE_MS
+        ) {
+            val channelName = ChannelFilter.findChannelNameInMemory(root)
+            if (!ChannelFilter.isChannelAllowed(channelName, cachedAllowedChannels)) {
+                lastReelsBackMs = nowMs
+                performGlobalAction(GLOBAL_ACTION_BACK)
+            }
+        }
     }
 
     override fun onInterrupt() {

@@ -147,8 +147,18 @@
     <string name="focus_emergency_exit_cancel">Stay Focused</string>
     <string name="overlay_reason_strict_settings">Settings and installer screens are blocked during Strict Mode. Use Emergency Exit inside FocusFlow if needed.</string>
 
-    <!-- Phase 1 Stats screen -->
+    <!-- Phase 7 Stats screen -->
     <string name="stats_screen_title">Stats</string>
-    <string name="stats_screen_subtitle">The 7-day study vs. distracting time chart and insights arrive in Phases 7 and 10.</string>
+    <string name="stats_chart_title">Last 7 days: Study vs. Distracting</string>
+    <string name="stats_legend_study">Study (%1$d min)</string>
+    <string name="stats_legend_distracting">Distracting (%1$d min)</string>
+    <string name="stats_reels_title">Reels &amp; Shorts blockers</string>
+    <string name="stats_toggle_yt_shorts">YouTube Shorts</string>
+    <string name="stats_toggle_ig_reels">Instagram Reels</string>
+    <string name="stats_toggle_snap_spotlight">Snapchat Spotlight</string>
+    <string name="stats_toggle_fb_reels">Facebook Reels</string>
+    <string name="stats_toggle_yt_study">YouTube Study Mode (allowed channels)</string>
+    <string name="stats_channel_label">Add allowed channel name</string>
+    <string name="stats_channel_add">Add</string>
     <string name="stats_privacy_note">All usage data stays on this device.</string>
 </resources>
