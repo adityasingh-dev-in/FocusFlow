@@ -1,15 +1,19 @@
 /*
  * File: app/src/main/java/com/focusflow/local/MainActivity.kt
- * Purpose: Hosts the bottom navigation bar and switches between the four main tabs.
+ * Purpose: Hosts the bottom navigation bar, requests POST_NOTIFICATIONS safely, and switches tabs.
  * Called by: Android OS launcher intent defined in AndroidManifest.xml.
  * What can break it: Putting business logic or database queries here makes the activity hard to maintain.
  */
 package com.focusflow.local
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -24,15 +28,19 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.focusflow.local.core.Constants
 import com.focusflow.local.ui.focus.FocusScreen
+import com.focusflow.local.ui.focus.FocusViewModel
 import com.focusflow.local.ui.limits.LimitsScreen
 import com.focusflow.local.ui.stats.StatsScreen
 import com.focusflow.local.ui.theme.FocusFlowColors
@@ -66,7 +74,23 @@ private val mainTabs = listOf(
 
 @Composable
 private fun FocusFlowNavigationHost() {
-    // rememberSaveable keeps the active tab across screen rotation.
+    val context = LocalContext.current
+    val app = context.applicationContext as FocusFlowApp
+    val focusViewModel: FocusViewModel = viewModel(
+        factory = FocusViewModel.Factory(
+            timerManager = app.timerManager,
+            dao = app.database.appDao(),
+            notifications = app.timerNotifications
+        )
+    )
+    val focusUiState by focusViewModel.uiState.collectAsState()
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) {
+        focusViewModel.startSession()
+    }
+
     var selectedRoute by rememberSaveable { mutableStateOf(Constants.ROUTE_FOCUS) }
 
     Scaffold(
@@ -94,11 +118,41 @@ private fun FocusFlowNavigationHost() {
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
         when (selectedRoute) {
-            Constants.ROUTE_FOCUS -> FocusScreen(modifier = contentModifier)
+            Constants.ROUTE_FOCUS -> FocusScreen(
+                uiState = focusUiState,
+                onSelectMode = focusViewModel::selectMode,
+                onSelectPresetMinutes = focusViewModel::selectPresetMinutes,
+                onCustomMinutesChange = focusViewModel::updateCustomMinutes,
+                onTagChange = focusViewModel::updateTag,
+                onStartClick = {
+                    val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !app.timerNotifications.hasNotificationPermission()
+                    if (needsPermission) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        focusViewModel.startSession()
+                    }
+                },
+                onPauseClick = focusViewModel::pauseSession,
+                onResumeClick = focusViewModel::resumeSession,
+                onStopClick = focusViewModel::stopSession,
+                modifier = contentModifier
+            )
             Constants.ROUTE_YOUTUBE -> YouTubeScreen(modifier = contentModifier)
             Constants.ROUTE_LIMITS -> LimitsScreen(modifier = contentModifier)
             Constants.ROUTE_STATS -> StatsScreen(modifier = contentModifier)
-            else -> FocusScreen(modifier = contentModifier)
+            else -> FocusScreen(
+                uiState = focusUiState,
+                onSelectMode = focusViewModel::selectMode,
+                onSelectPresetMinutes = focusViewModel::selectPresetMinutes,
+                onCustomMinutesChange = focusViewModel::updateCustomMinutes,
+                onTagChange = focusViewModel::updateTag,
+                onStartClick = focusViewModel::startSession,
+                onPauseClick = focusViewModel::pauseSession,
+                onResumeClick = focusViewModel::resumeSession,
+                onStopClick = focusViewModel::stopSession,
+                modifier = contentModifier
+            )
         }
     }
 }

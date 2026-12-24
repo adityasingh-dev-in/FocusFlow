@@ -2,7 +2,7 @@
 <!--
   File: app/src/main/res/values/strings.xml
   Purpose: Centralizes all user-facing text so screens contain no hardcoded UI strings (Rule 7).
-  Called by: AndroidManifest.xml and Compose screens via stringResource().
+  Called by: AndroidManifest.xml, notifications, and Compose screens via stringResource().
   What can break it: Removing or renaming a key breaks compilation where it is referenced.
 -->
 <resources>
@@ -14,12 +14,46 @@
     <string name="tab_limits">Limits</string>
     <string name="tab_stats">Stats</string>
 
-    <!-- Phase 1 Focus screen -->
+    <!-- Phase 2 Focus screen -->
     <string name="focus_screen_title">Focus</string>
-    <string name="focus_screen_subtitle">Timer, Pomodoro, stopwatch, and Strict Mode arrive in Phases 2 and 5.</string>
-    <string name="focus_timer_placeholder">25:00</string>
-    <string name="focus_streak_label">Current streak: 0 days</string>
+    <string name="focus_mode_timer">Timer</string>
+    <string name="focus_mode_pomodoro">Pomodoro</string>
+    <string name="focus_mode_stopwatch">Stopwatch</string>
+    <string name="focus_phase_focus">Focus</string>
+    <string name="focus_phase_short_break">Short Break</string>
+    <string name="focus_phase_long_break">Long Break</string>
+    <string name="focus_preset_minutes">%1$d min</string>
+    <string name="focus_custom_minutes_label">Custom (1–180 min)</string>
+    <string name="focus_custom_minutes_error">Enter a number between 1 and 180 minutes.</string>
+    <string name="focus_tag_label">Tag</string>
+    <string name="focus_tag_placeholder">Study</string>
+    <string name="focus_start">Start</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_stop">Stop</string>
+    <string name="focus_streak_days">%1$d-day streak</string>
+    <string name="focus_streak_zero">Start a session to begin your streak</string>
+    <string name="focus_pomodoro_cycle">Cycle %1$d of %2$d</string>
+    <string name="focus_recent_sessions_title">Recent sessions</string>
+    <string name="focus_recent_sessions_empty">No sessions logged yet.</string>
+    <string name="focus_session_row">%1$s · %2$d min · %3$s</string>
     <string name="focus_strict_note">Strict Mode adds friction. It is not an unbreakable lock.</string>
+    <string name="focus_exact_alarm_fallback">Exact alarm permission is off; completion alert may be slightly delayed.</string>
+    <string name="focus_notification_permission_note">Allow notifications to see timer progress and completion alerts.</string>
+
+    <!-- Timer notifications -->
+    <string name="notif_channel_timer_name">Focus Timer</string>
+    <string name="notif_channel_timer_desc">Shows running timer status and session completion alerts.</string>
+    <string name="notif_timer_running_title">Focus session running</string>
+    <string name="notif_timer_running_text">%1$s · %2$d min planned</string>
+    <string name="notif_timer_paused_title">Focus session paused</string>
+    <string name="notif_timer_done_title">Session complete</string>
+    <string name="notif_timer_done_text">Nice work on %1$s (%2$d min).</string>
+
+    <!-- Session outcomes -->
+    <string name="outcome_completed">Completed</string>
+    <string name="outcome_cancelled">Cancelled</string>
+    <string name="outcome_emergency_exit">Emergency exit</string>
 
     <!-- Phase 1 YouTube screen -->
     <string name="youtube_screen_title">YouTube Study</string>

@@ -1,33 +1,60 @@
 /*
  * File: app/src/main/java/com/focusflow/local/ui/focus/FocusScreen.kt
- * Purpose: Draws the Focus tab UI (Phase 1 placeholder layout for timer and streak).
+ * Purpose: Draws the Focus tab UI (Timer, Pomodoro, Stopwatch, presets, streak, and recent sessions).
  * Called by: MainActivity when the Focus tab is selected.
- * What can break it: Placing database or timer logic inside this composable violates Rule 8.
+ * What can break it: Placing database, alarm, or timer logic inside this composable violates Rule 8.
  */
 package com.focusflow.local.ui.focus
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.focusflow.local.R
+import com.focusflow.local.core.Constants
+import com.focusflow.local.data.Prefs
+import com.focusflow.local.data.SessionOutcome
 import com.focusflow.local.ui.components.FocusCard
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowDimensions
 
 @Composable
-fun FocusScreen(modifier: Modifier = Modifier) {
+fun FocusScreen(
+    uiState: FocusUiState,
+    onSelectMode: (String) -> Unit,
+    onSelectPresetMinutes: (Int) -> Unit,
+    onCustomMinutesChange: (String) -> Unit,
+    onTagChange: (String) -> Unit,
+    onStartClick: () -> Unit,
+    onPauseClick: () -> Unit,
+    onResumeClick: () -> Unit,
+    onStopClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(FocusFlowDimensions.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(FocusFlowDimensions.SectionSpacing)
     ) {
@@ -37,37 +64,253 @@ fun FocusScreen(modifier: Modifier = Modifier) {
             color = FocusFlowColors.TextPrimary
         )
 
+        ModeSelectorRow(
+            selectedMode = uiState.selectedMode,
+            enabled = !uiState.isRunning,
+            onSelectMode = onSelectMode
+        )
+
         FocusCard {
             Column(
-                modifier = Modifier.padding(vertical = FocusFlowDimensions.CardPadding),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = FocusFlowDimensions.CardPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                if (uiState.selectedMode == Prefs.MODE_POMODORO) {
+                    Text(
+                        text = stringResource(
+                            R.string.focus_pomodoro_cycle,
+                            uiState.pomodoroCycle,
+                            Constants.POMODORO_CYCLES_BEFORE_LONG_BREAK
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = FocusFlowColors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+
                 Text(
-                    text = stringResource(R.string.focus_timer_placeholder),
+                    text = formatDuration(uiState.displayTimeMs),
                     style = MaterialTheme.typography.displayLarge,
-                    color = FocusFlowColors.TimerIndigo
+                    color = if (uiState.activePhase == Prefs.PHASE_FOCUS) {
+                        FocusFlowColors.TimerIndigo
+                    } else {
+                        FocusFlowColors.FocusGreen
+                    }
                 )
-                Spacer(modifier = Modifier.height(FocusFlowDimensions.SectionSpacing))
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Text(
-                    text = stringResource(R.string.focus_streak_label),
+                    text = if (uiState.streakDays > 0) {
+                        stringResource(R.string.focus_streak_days, uiState.streakDays)
+                    } else {
+                        stringResource(R.string.focus_streak_zero)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     color = FocusFlowColors.FocusGreen
+                )
+
+                Spacer(modifier = Modifier.height(FocusFlowDimensions.CardPadding))
+
+                TimerControlsRow(
+                    isRunning = uiState.isRunning,
+                    isPaused = uiState.isPaused,
+                    canStart = !uiState.customMinutesError,
+                    onStartClick = onStartClick,
+                    onPauseClick = onPauseClick,
+                    onResumeClick = onResumeClick,
+                    onStopClick = onStopClick
                 )
             }
         }
 
-        FocusCard {
+        if (!uiState.isRunning) {
+            FocusCard {
+                OutlinedTextField(
+                    value = uiState.tagText,
+                    onValueChange = onTagChange,
+                    label = { Text(stringResource(R.string.focus_tag_label)) },
+                    placeholder = { Text(stringResource(R.string.focus_tag_placeholder)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                if (uiState.selectedMode == Prefs.MODE_TIMER) {
+                    Spacer(modifier = Modifier.height(FocusFlowDimensions.SectionSpacing))
+                    PresetRow(
+                        selectedMinutes = uiState.selectedMinutes,
+                        onSelectPreset = onSelectPresetMinutes
+                    )
+                    Spacer(modifier = Modifier.height(FocusFlowDimensions.SectionSpacing))
+                    OutlinedTextField(
+                        value = uiState.customMinutesText,
+                        onValueChange = onCustomMinutesChange,
+                        label = { Text(stringResource(R.string.focus_custom_minutes_label)) },
+                        isError = uiState.customMinutesError,
+                        supportingText = if (uiState.customMinutesError) {
+                            { Text(stringResource(R.string.focus_custom_minutes_error)) }
+                        } else {
+                            null
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        if (uiState.showExactAlarmFallbackNote) {
             Text(
-                text = stringResource(R.string.focus_screen_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
+                text = stringResource(R.string.focus_exact_alarm_fallback),
+                style = MaterialTheme.typography.labelMedium,
                 color = FocusFlowColors.TextSecondary
             )
-            Spacer(modifier = Modifier.height(FocusFlowDimensions.SectionSpacing))
+        }
+
+        if (uiState.showNotificationPermissionNote) {
             Text(
-                text = stringResource(R.string.focus_strict_note),
+                text = stringResource(R.string.focus_notification_permission_note),
                 style = MaterialTheme.typography.labelMedium,
-                color = FocusFlowColors.StrictRed
+                color = FocusFlowColors.TextSecondary
             )
         }
+
+        FocusCard {
+            Text(
+                text = stringResource(R.string.focus_recent_sessions_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = FocusFlowColors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            if (uiState.recentSessions.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.focus_recent_sessions_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = FocusFlowColors.TextSecondary
+                )
+            } else {
+                uiState.recentSessions.forEach { session ->
+                    val outcomeLabel = when (session.outcome) {
+                        SessionOutcome.COMPLETED -> stringResource(R.string.outcome_completed)
+                        SessionOutcome.EMERGENCY_EXIT -> stringResource(R.string.outcome_emergency_exit)
+                        else -> stringResource(R.string.outcome_cancelled)
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.focus_session_row,
+                            session.tag,
+                            session.actualMinutes,
+                            outcomeLabel
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FocusFlowColors.TextSecondary,
+                        modifier = Modifier.padding(vertical = 2.dp)
+                    )
+                }
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.focus_strict_note),
+            style = MaterialTheme.typography.labelMedium,
+            color = FocusFlowColors.StrictRed
+        )
+    }
+}
+
+@Composable
+private fun ModeSelectorRow(
+    selectedMode: String,
+    enabled: Boolean,
+    onSelectMode: (String) -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = selectedMode == Prefs.MODE_TIMER,
+            onClick = { onSelectMode(Prefs.MODE_TIMER) },
+            enabled = enabled,
+            label = { Text(stringResource(R.string.focus_mode_timer)) }
+        )
+        FilterChip(
+            selected = selectedMode == Prefs.MODE_POMODORO,
+            onClick = { onSelectMode(Prefs.MODE_POMODORO) },
+            enabled = enabled,
+            label = { Text(stringResource(R.string.focus_mode_pomodoro)) }
+        )
+        FilterChip(
+            selected = selectedMode == Prefs.MODE_STOPWATCH,
+            onClick = { onSelectMode(Prefs.MODE_STOPWATCH) },
+            enabled = enabled,
+            label = { Text(stringResource(R.string.focus_mode_stopwatch)) }
+        )
+    }
+}
+
+@Composable
+private fun PresetRow(
+    selectedMinutes: Int,
+    onSelectPreset: (Int) -> Unit
+) {
+    val presets = listOf(
+        Constants.FOCUS_PRESET_SHORT_MINUTES,
+        Constants.FOCUS_PRESET_MEDIUM_MINUTES,
+        Constants.FOCUS_PRESET_LONG_MINUTES
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        presets.forEach { minutes ->
+            FilterChip(
+                selected = selectedMinutes == minutes,
+                onClick = { onSelectPreset(minutes) },
+                label = { Text(stringResource(R.string.focus_preset_minutes, minutes)) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TimerControlsRow(
+    isRunning: Boolean,
+    isPaused: Boolean,
+    canStart: Boolean,
+    onStartClick: () -> Unit,
+    onPauseClick: () -> Unit,
+    onResumeClick: () -> Unit,
+    onStopClick: () -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!isRunning) {
+            Button(
+                onClick = onStartClick,
+                enabled = canStart,
+                colors = ButtonDefaults.buttonColors(containerColor = FocusFlowColors.FocusGreen)
+            ) {
+                Text(stringResource(R.string.focus_start), color = FocusFlowColors.Background)
+            }
+        } else {
+            Button(
+                onClick = if (isPaused) onResumeClick else onPauseClick,
+                colors = ButtonDefaults.buttonColors(containerColor = FocusFlowColors.TimerIndigo)
+            ) {
+                Text(stringResource(if (isPaused) R.string.focus_resume else R.string.focus_pause))
+            }
+            OutlinedButton(onClick = onStopClick) {
+                Text(stringResource(R.string.focus_stop), color = FocusFlowColors.StrictRed)
+            }
+        }
+    }
+}
+
+private fun formatDuration(durationMs: Long): String {
+    val totalSeconds = (durationMs / Constants.MILLIS_PER_SECOND).coerceAtLeast(0L)
+    val hours = totalSeconds / 3600L
+    val minutes = (totalSeconds % 3600L) / 60L
+    val seconds = totalSeconds % 60L
+    return if (hours > 0L) {
+        "%d:%02d:%02d".format(hours, minutes, seconds)
+    } else {
+        "%02d:%02d".format(minutes, seconds)
     }
 }

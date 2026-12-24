@@ -1,0 +1,128 @@
+/*
+ * File: app/src/main/java/com/focusflow/local/data/Prefs.kt
+ * Purpose: Saves and loads active timer state in SharedPreferences so sessions survive app kills and reboots.
+ * Called by: TimerManager, TimerAlarmReceiver, and FocusViewModel.
+ * What can break it: Losing or corrupting endTimeWallMs prevents reboot recovery; readActiveTimer returns null safely.
+ */
+package com.focusflow.local.data
+
+import android.content.Context
+import com.focusflow.local.core.Constants
+
+data class ActiveTimerState(
+    val sessionId: String,
+    val mode: String,
+    val phase: String,
+    val tag: String,
+    val plannedMinutes: Int,
+    val startedAtWallMs: Long,
+    val startedAtElapsedMs: Long,
+    val endTimeWallMs: Long,
+    val endTimeElapsedMs: Long,
+    val isPaused: Boolean,
+    val pausedRemainingMs: Long,
+    val elapsedBeforePauseMs: Long,
+    val pomodoroCycle: Int,
+    val wasStrict: Boolean
+)
+
+class Prefs(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences(
+        Constants.PREFS_NAME,
+        Context.MODE_PRIVATE
+    )
+
+    fun saveActiveTimer(state: ActiveTimerState) {
+        prefs.edit()
+            .putBoolean(KEY_HAS_ACTIVE_TIMER, true)
+            .putString(KEY_SESSION_ID, state.sessionId)
+            .putString(KEY_MODE, state.mode)
+            .putString(KEY_PHASE, state.phase)
+            .putString(KEY_TAG, state.tag)
+            .putInt(KEY_PLANNED_MINUTES, state.plannedMinutes)
+            .putLong(KEY_STARTED_AT_WALL_MS, state.startedAtWallMs)
+            .putLong(KEY_STARTED_AT_ELAPSED_MS, state.startedAtElapsedMs)
+            .putLong(KEY_END_TIME_WALL_MS, state.endTimeWallMs)
+            .putLong(KEY_END_TIME_ELAPSED_MS, state.endTimeElapsedMs)
+            .putBoolean(KEY_IS_PAUSED, state.isPaused)
+            .putLong(KEY_PAUSED_REMAINING_MS, state.pausedRemainingMs)
+            .putLong(KEY_ELAPSED_BEFORE_PAUSE_MS, state.elapsedBeforePauseMs)
+            .putInt(KEY_POMODORO_CYCLE, state.pomodoroCycle)
+            .putBoolean(KEY_WAS_STRICT, state.wasStrict)
+            .apply()
+    }
+
+    fun readActiveTimer(): ActiveTimerState? {
+        if (!prefs.getBoolean(KEY_HAS_ACTIVE_TIMER, false)) {
+            return null
+        }
+        val sessionId = prefs.getString(KEY_SESSION_ID, null) ?: return null
+        val mode = prefs.getString(KEY_MODE, MODE_TIMER) ?: MODE_TIMER
+        val phase = prefs.getString(KEY_PHASE, PHASE_FOCUS) ?: PHASE_FOCUS
+        val tag = prefs.getString(KEY_TAG, Constants.DEFAULT_SESSION_TAG)
+            ?: Constants.DEFAULT_SESSION_TAG
+
+        return ActiveTimerState(
+            sessionId = sessionId,
+            mode = mode,
+            phase = phase,
+            tag = tag,
+            plannedMinutes = prefs.getInt(KEY_PLANNED_MINUTES, Constants.FOCUS_PRESET_SHORT_MINUTES),
+            startedAtWallMs = prefs.getLong(KEY_STARTED_AT_WALL_MS, 0L),
+            startedAtElapsedMs = prefs.getLong(KEY_STARTED_AT_ELAPSED_MS, 0L),
+            endTimeWallMs = prefs.getLong(KEY_END_TIME_WALL_MS, 0L),
+            endTimeElapsedMs = prefs.getLong(KEY_END_TIME_ELAPSED_MS, 0L),
+            isPaused = prefs.getBoolean(KEY_IS_PAUSED, false),
+            pausedRemainingMs = prefs.getLong(KEY_PAUSED_REMAINING_MS, 0L),
+            elapsedBeforePauseMs = prefs.getLong(KEY_ELAPSED_BEFORE_PAUSE_MS, 0L),
+            pomodoroCycle = prefs.getInt(KEY_POMODORO_CYCLE, 1),
+            wasStrict = prefs.getBoolean(KEY_WAS_STRICT, false)
+        )
+    }
+
+    fun clearActiveTimer() {
+        prefs.edit()
+            .putBoolean(KEY_HAS_ACTIVE_TIMER, false)
+            .remove(KEY_SESSION_ID)
+            .remove(KEY_MODE)
+            .remove(KEY_PHASE)
+            .remove(KEY_TAG)
+            .remove(KEY_PLANNED_MINUTES)
+            .remove(KEY_STARTED_AT_WALL_MS)
+            .remove(KEY_STARTED_AT_ELAPSED_MS)
+            .remove(KEY_END_TIME_WALL_MS)
+            .remove(KEY_END_TIME_ELAPSED_MS)
+            .remove(KEY_IS_PAUSED)
+            .remove(KEY_PAUSED_REMAINING_MS)
+            .remove(KEY_ELAPSED_BEFORE_PAUSE_MS)
+            .remove(KEY_POMODORO_CYCLE)
+            .remove(KEY_WAS_STRICT)
+            .apply()
+    }
+
+    companion object {
+        const val MODE_TIMER = "TIMER"
+        const val MODE_STOPWATCH = "STOPWATCH"
+        const val MODE_POMODORO = "POMODORO"
+
+        const val PHASE_FOCUS = "FOCUS"
+        const val PHASE_SHORT_BREAK = "SHORT_BREAK"
+        const val PHASE_LONG_BREAK = "LONG_BREAK"
+
+        private const val KEY_HAS_ACTIVE_TIMER = "has_active_timer"
+        private const val KEY_SESSION_ID = "timer_session_id"
+        private const val KEY_MODE = "timer_mode"
+        private const val KEY_PHASE = "timer_phase"
+        private const val KEY_TAG = "timer_tag"
+        private const val KEY_PLANNED_MINUTES = "timer_planned_minutes"
+        private const val KEY_STARTED_AT_WALL_MS = "timer_started_at_wall_ms"
+        private const val KEY_STARTED_AT_ELAPSED_MS = "timer_started_at_elapsed_ms"
+        private const val KEY_END_TIME_WALL_MS = "timer_end_time_wall_ms"
+        private const val KEY_END_TIME_ELAPSED_MS = "timer_end_time_elapsed_ms"
+        private const val KEY_IS_PAUSED = "timer_is_paused"
+        private const val KEY_PAUSED_REMAINING_MS = "timer_paused_remaining_ms"
+        private const val KEY_ELAPSED_BEFORE_PAUSE_MS = "timer_elapsed_before_pause_ms"
+        private const val KEY_POMODORO_CYCLE = "timer_pomodoro_cycle"
+        private const val KEY_WAS_STRICT = "timer_was_strict"
+    }
+}

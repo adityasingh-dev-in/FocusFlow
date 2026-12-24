@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   File: app/src/main/AndroidManifest.xml
-  Purpose: Declares FocusFlow's application class and main launcher activity.
-  Called by: Android OS when installing and launching the app.
-  What can break it: Missing MAIN/LAUNCHER intent filter hides the app icon;
+  Purpose: Declares FocusFlow's application class, main activity, Phase 2 permissions, and timer receiver.
+  Called by: Android OS when installing, launching, firing alarms, or rebooting.
+  What can break it: Removing RECEIVE_BOOT_COMPLETED breaks timer recovery after a reboot;
   allowBackup must stay false because a YouTube API key may be stored later.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Phase 2 permissions only: notifications, exact alarm (with inexact fallback), and boot recovery. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".FocusFlowApp"
@@ -25,6 +30,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".focus.TimerAlarmReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.focusflow.local.ACTION_TIMER_FINISHED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

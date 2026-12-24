@@ -1,13 +1,20 @@
 /*
  * File: app/src/main/java/com/focusflow/local/core/Constants.kt
- * Purpose: Stores non-UI constants: package name, route names, durations, and limits (Rule 6).
- * Called by: FocusFlowApp, MainActivity, and future timer/blocking/YouTube modules.
- * What can break it: Changing route strings without updating MainActivity breaks tab switching.
+ * Purpose: Stores non-UI constants: package name, routes, durations, database name, and notification IDs.
+ * Called by: FocusFlowApp, MainActivity, TimerManager, TimerAlarmReceiver, and future modules.
+ * What can break it: Changing route strings or broadcast action names breaks navigation or alarms.
  */
 package com.focusflow.local.core
 
 object Constants {
     const val APP_PACKAGE_NAME = "com.focusflow.local"
+
+    // Database
+    const val DATABASE_NAME = "focusflow.db"
+    const val DATABASE_VERSION = 1
+
+    // SharedPreferences
+    const val PREFS_NAME = "focusflow_prefs"
 
     // Bottom navigation tab routes
     const val ROUTE_FOCUS = "focus"
@@ -15,12 +22,33 @@ object Constants {
     const val ROUTE_LIMITS = "limits"
     const val ROUTE_STATS = "stats"
 
-    // Focus timer preset durations in minutes (used starting in Phase 2)
+    // Focus timer preset durations in minutes
     const val FOCUS_PRESET_SHORT_MINUTES = 25
     const val FOCUS_PRESET_MEDIUM_MINUTES = 50
     const val FOCUS_PRESET_LONG_MINUTES = 90
     const val FOCUS_MIN_DURATION_MINUTES = 1
     const val FOCUS_MAX_DURATION_MINUTES = 180
+
+    // Default Pomodoro cycle durations in minutes
+    const val POMODORO_FOCUS_MINUTES = 25
+    const val POMODORO_SHORT_BREAK_MINUTES = 5
+    const val POMODORO_LONG_BREAK_MINUTES = 15
+    const val POMODORO_CYCLES_BEFORE_LONG_BREAK = 4
+
+    // Time conversions and UI tick interval
+    const val MILLIS_PER_SECOND = 1_000L
+    const val SECONDS_PER_MINUTE = 60L
+    const val MILLIS_PER_MINUTE = SECONDS_PER_MINUTE * MILLIS_PER_SECOND
+    const val TIMER_UI_TICK_INTERVAL_MS = 500L
+
+    // Broadcast actions & notifications
+    const val ACTION_TIMER_FINISHED = "com.focusflow.local.ACTION_TIMER_FINISHED"
+    const val TIMER_ALARM_REQUEST_CODE = 2001
+    const val TIMER_CHANNEL_ID = "focus_timer_channel"
+    const val TIMER_ONGOING_NOTIFICATION_ID = 1001
+    const val TIMER_DONE_NOTIFICATION_ID = 1002
+    const val RECENT_SESSIONS_LIMIT = 5
+    const val DEFAULT_SESSION_TAG = "Study"
 
     // Safety and blocking intervals (used starting in Phases 4, 5, and 7)
     const val USAGE_RECHECK_INTERVAL_MS = 10_000L

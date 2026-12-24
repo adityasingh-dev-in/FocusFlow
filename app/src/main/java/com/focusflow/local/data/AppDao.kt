@@ -1,0 +1,66 @@
+/*
+ * File: app/src/main/java/com/focusflow/local/data/AppDao.kt
+ * Purpose: Holds all SQL queries for FocusFlow's Room database.
+ * Called by: TimerManager, FocusViewModel, and future YouTube/Limits/Stats modules.
+ * What can break it: Invalid SQL or changing table/column names in Entities.kt breaks Room compilation.
+ */
+package com.focusflow.local.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface AppDao {
+
+    // --- Focus sessions ---
+
+    // IGNORE ensures a session with the same UUID can never be logged twice even across retries or alarms.
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSessionIfMissing(session: FocusSession): Long
+
+    @Query("SELECT * FROM focus_sessions ORDER BY endedAtMs DESC LIMIT :limit")
+    fun observeRecentSessions(limit: Int): Flow<List<FocusSession>>
+
+    @Query("SELECT * FROM focus_sessions WHERE outcome = :completedOutcome ORDER BY endedAtMs DESC")
+    fun observeCompletedSessions(completedOutcome: String = SessionOutcome.COMPLETED): Flow<List<FocusSession>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM focus_sessions WHERE id = :sessionId)")
+    suspend fun hasSession(sessionId: String): Boolean
+
+    // --- Saved playlists & study videos (used starting in Phase 6) ---
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertPlaylistIfMissing(playlist: SavedPlaylist): Long
+
+    @Query("SELECT * FROM saved_playlists ORDER BY addedAtMs DESC")
+    fun observePlaylists(): Flow<List<SavedPlaylist>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertVideoIfMissing(video: StudyVideo): Long
+
+    @Query("UPDATE study_videos SET title = :title, channelName = :channelName, position = :position WHERE playlistId = :playlistId AND videoId = :videoId")
+    suspend fun updateVideoMetadata(
+        playlistId: String,
+        videoId: String,
+        title: String,
+        channelName: String,
+        position: Int
+    )
+
+    // --- App rules & daily usage (used starting in Phases 3 and 7) ---
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAppRule(rule: AppRule)
+
+    @Query("SELECT * FROM app_rules ORDER BY appName ASC")
+    fun observeAppRules(): Flow<List<AppRule>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDailyUsage(usage: DailyUsage)
+
+    @Query("SELECT * FROM daily_usage WHERE dateIso >= :fromDateIso ORDER BY dateIso ASC")
+    fun observeDailyUsageSince(fromDateIso: String): Flow<List<DailyUsage>>
+}
