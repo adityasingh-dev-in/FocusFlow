@@ -60,9 +60,42 @@
     <string name="youtube_screen_subtitle">Playlist sync, RSS feeds, and the embedded study player arrive in Phase 6.</string>
     <string name="youtube_offline_note">Saved videos stay available offline once synced.</string>
 
-    <!-- Phase 1 Limits screen -->
+    <!-- Phase 3 Limits screen -->
     <string name="limits_screen_title">App Limits</string>
-    <string name="limits_screen_subtitle">Permission checks, usage tracking, and daily app caps arrive in Phases 3 and 4.</string>
+    <string name="limits_permissions_title">Permissions</string>
+    <string name="limits_perm_granted">On</string>
+    <string name="limits_perm_missing">Off</string>
+    <string name="limits_perm_usage_title">Usage Access</string>
+    <string name="limits_perm_usage_desc">Needed to measure daily screen time per app from system events.</string>
+    <string name="limits_perm_accessibility_title">Accessibility Service</string>
+    <string name="limits_perm_accessibility_desc">Used starting in Phase 4 to show limit overlays and block distraction feeds.</string>
+    <string name="limits_perm_notifications_title">Notifications</string>
+    <string name="limits_perm_notifications_desc">Shows running focus timer progress and completion alerts.</string>
+    <string name="limits_perm_open_settings">Open</string>
+    <string name="limits_restricted_help_title">Android 13+ Restricted setting</string>
+    <string name="limits_restricted_help_body">If Accessibility is greyed out, open App info, tap the top-right menu, and choose Allow restricted settings.</string>
+    <string name="limits_open_app_info">App info</string>
+    <string name="limits_a11y_dialog_title">Before enabling Accessibility</string>
+    <string name="limits_a11y_dialog_body">FocusFlow reads only the active app package, window layout IDs, and (when enabled later) browser address bar URLs or YouTube channel names in memory to compare against your rules. Nothing read from the screen is ever logged, stored, or sent anywhere.</string>
+    <string name="limits_a11y_dialog_continue">Open Accessibility</string>
+    <string name="limits_a11y_dialog_cancel">Cancel</string>
+    <string name="limits_settings_open_error">Could not open system settings on this device.</string>
+    <string name="limits_search_hint">Search apps</string>
+    <string name="limits_usage_missing_banner">Turn on Usage Access above to see today\'s app totals.</string>
+    <string name="limits_apps_empty">No launchable apps found.</string>
+    <string name="limits_used_today">%1$d min today</string>
+    <string name="limits_cap_value">Limit: %1$d min</string>
+    <string name="limits_cap_none">No limit</string>
+    <string name="limits_set_cap">Set limit</string>
+    <string name="limits_block_in_focus">Block in Focus</string>
+    <string name="limits_distracting">Distracting</string>
+    <string name="limits_protected_badge">Protected system app (never blocked)</string>
+    <string name="limits_dialog_title">Daily limit for %1$s</string>
+    <string name="limits_dialog_hint">Minutes per day (1–1440)</string>
+    <string name="limits_dialog_error">Enter a number between 1 and 1440.</string>
+    <string name="limits_dialog_save">Save</string>
+    <string name="limits_dialog_clear">Remove limit</string>
+    <string name="limits_dialog_cancel">Cancel</string>
     <string name="limits_safety_note">Dialer, emergency calling, launcher, keyboard, System UI, and FocusFlow are never blocked.</string>
 
     <!-- Phase 1 Stats screen -->

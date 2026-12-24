@@ -3,7 +3,7 @@
 Local-only Android focus app built with Kotlin, Jetpack Compose, and Material 3. No ads, no analytics, no paywall, and no login required.
 
 ## Status
-Currently at **Phase 2 scaffold** (local Room database, Timer/Pomodoro/Stopwatch, reboot recovery, notifications, streak calculator, and unit tests). Source code has **not yet been compiled** because JDK 17 and the Android SDK are not yet installed on this machine.
+Currently at **Phase 3 scaffold** (local Room database, Timer/Pomodoro/Stopwatch, permissions cards, `UsageStatsManager.queryEvents` monitor, Limits list, and unit tests). Source code has **not yet been compiled** because JDK 17 and the Android SDK are not yet installed on this machine.
 
 All database tables and queries stay 100% on-device in local SQLite (`focusflow.db`). There is no login, logout, or online database.
 

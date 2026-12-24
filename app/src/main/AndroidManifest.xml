@@ -1,17 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   File: app/src/main/AndroidManifest.xml
-  Purpose: Declares FocusFlow's application class, main activity, Phase 2 permissions, and timer receiver.
-  Called by: Android OS when installing, launching, firing alarms, or rebooting.
-  What can break it: Removing RECEIVE_BOOT_COMPLETED breaks timer recovery after a reboot;
+  Purpose: Declares FocusFlow's app class, main activity, Phase 2-3 permissions, and launcher queries.
+  Called by: Android OS when installing, launching, querying installed apps, firing alarms, or rebooting.
+  What can break it: Removing <queries> hides installed apps on Android 11+ without QUERY_ALL_PACKAGES;
   allowBackup must stay false because a YouTube API key may be stored later.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Phase 2 permissions only: notifications, exact alarm (with inexact fallback), and boot recovery. -->
+    <!-- Phase 2 permissions: notifications, exact alarm (with inexact fallback), and boot recovery. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Phase 3 permission: Usage Access (granted manually in system Settings). -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Query only launchable apps instead of requesting QUERY_ALL_PACKAGES. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:name=".FocusFlowApp"

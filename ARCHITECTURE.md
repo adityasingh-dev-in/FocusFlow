@@ -1,6 +1,6 @@
 # FocusFlow Architecture
 
-## Current Structure (Phase 2)
+## Current Structure (Phase 3)
 ```text
 FocusFlow/
 ├── AGENTS.md                        Permanent coding rules
@@ -17,15 +17,17 @@ FocusFlow/
     ├── proguard-rules.pro           R8 rules placeholder
     └── src/
         ├── main/
-        │   ├── AndroidManifest.xml  Phase 2 permissions + TimerAlarmReceiver
+        │   ├── AndroidManifest.xml  Phase 2-3 permissions + <queries> + TimerAlarmReceiver
         │   ├── res/
         │   │   ├── values/strings.xml
         │   │   ├── values/themes.xml
         │   │   └── xml/data_extraction_rules.xml
         │   └── java/com/focusflow/local/
-        │       ├── FocusFlowApp.kt          Manual DI root (local DB, Prefs, TimerManager)
-        │       ├── MainActivity.kt          Navigation bar & notification permission prompt
-        │       ├── core/Constants.kt        Non-UI constants, timings, routes, IDs
+        │       ├── FocusFlowApp.kt          Manual DI root (local DB, Prefs, timer, usage)
+        │       ├── MainActivity.kt          Navigation bar & ON_RESUME permission refresh
+        │       ├── core/
+        │       │   ├── Constants.kt         Non-UI constants, timings, routes, IDs
+        │       │   └── PermissionChecker.kt Permission checks & safe Settings intents
         │       ├── data/
         │       │   ├── Entities.kt          Room tables (100% local SQLite)
         │       │   ├── AppDao.kt            Local SQL queries
@@ -36,28 +38,32 @@ FocusFlow/
         │       │   ├── TimerNotifications.kt Ongoing/done notifications
         │       │   ├── TimerManager.kt      Start/pause/resume/stop/recover sessions
         │       │   └── TimerAlarmReceiver.kt Completion alarm + BOOT_COMPLETED recovery
+        │       ├── usage/
+        │       │   ├── UsageEventCalculator.kt Pure resume/pause pairing (unit tested)
+        │       │   ├── UsageMonitor.kt      UsageStatsManager.queryEvents wrapper
+        │       │   └── InstalledAppsLoader.kt Launchable apps + protected app detection
         │       └── ui/
         │           ├── theme/Theme.kt       Colors, typography (tnum), shapes
         │           ├── components/FocusCard.kt
-        │           ├── focus/
-        │           │   ├── FocusUiState.kt
-        │           │   ├── FocusViewModel.kt
-        │           │   └── FocusScreen.kt
+        │           ├── focus/               FocusUiState, FocusViewModel, FocusScreen
+        │           ├── limits/              LimitsUiState, LimitsViewModel, LimitsDialogs, LimitsScreen
         │           ├── youtube/YouTubeScreen.kt
-        │           ├── limits/LimitsScreen.kt
         │           └── stats/StatsScreen.kt
-        └── test/java/com/focusflow/local/focus/
-            └── StreakCalculatorTest.kt
+        └── test/java/com/focusflow/local/
+            ├── focus/StreakCalculatorTest.kt
+            └── usage/UsageEventCalculatorTest.kt
 ```
 
-## Data Flow (Phase 2)
+## Data Flow (Phase 3)
 All data is stored locally on the device in Room SQLite (`focusflow.db`) and `SharedPreferences` (`focusflow_prefs`). There is no login, logout, or remote database.
-`FocusScreen` renders `FocusUiState` and sends button events to `FocusViewModel`. `FocusViewModel` delegates timer persistence and alarms to `TimerManager` and reads sessions/streak reactively from `AppDao`.
+- `FocusScreen` renders `FocusUiState` and sends events to `FocusViewModel`.
+- `LimitsScreen` renders `LimitsUiState` and sends events to `LimitsViewModel`, which combines `InstalledAppsLoader`, `UsageMonitor`, and `AppDao.observeAppRules()`. `MainActivity` refreshes `LimitsViewModel` on every `ON_RESUME`.
 
 ## To Change X, Edit Y
-- **Timer presets or Pomodoro durations**: `app/src/main/java/com/focusflow/local/core/Constants.kt`
-- **Database schema**: `data/Entities.kt` (must bump `DATABASE_VERSION` in `Constants.kt` and add a `Migration` in `data/AppDatabase.kt`)
-- **Streak calculation**: `focus/StreakCalculator.kt`
+- **Timer presets or Pomodoro durations**: `core/Constants.kt`
+- **Database schema**: `data/Entities.kt` (must bump `DATABASE_VERSION` in `core/Constants.kt` and add a `Migration` in `data/AppDatabase.kt`)
+- **Usage event pairing / midnight clamping**: `usage/UsageEventCalculator.kt`
+- **Protected system apps (Rule 12)**: `usage/InstalledAppsLoader.kt`
 - **Colors, borders, or corner radii**: `ui/theme/Theme.kt`
 - **UI text or notification copy**: `res/values/strings.xml`
 - **Library versions**: `gradle/libs.versions.toml`

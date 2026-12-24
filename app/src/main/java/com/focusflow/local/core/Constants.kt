@@ -57,6 +57,19 @@ object Constants {
     const val STRICT_EMERGENCY_WAIT_SECONDS = 60
     const val SHORTS_BACK_DEBOUNCE_MS = 1_500L
 
+    // App limit input bounds
+    const val APP_LIMIT_MIN_MINUTES = 1
+    const val APP_LIMIT_MAX_MINUTES = 1440
+
+    // Lookback buffer before midnight so sessions crossing midnight are paired cleanly
+    const val USAGE_MIDNIGHT_LOOKBACK_HOURS = 12L
+
+    // System UI package name (never blocked per Rule 12)
+    const val SYSTEM_UI_PACKAGE_NAME = "com.android.systemui"
+
+    // Accessibility service class path used to check enabled state (service added in Phase 4)
+    const val ACCESSIBILITY_SERVICE_CLASS = "com.focusflow.local.blocking.FocusAccessibilityService"
+
     // YouTube player referrer base URL to avoid Error 153 (used starting in Phase 6)
     const val YOUTUBE_PLAYER_BASE_URL = "https://com.focusflow.local"
 }

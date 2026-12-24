@@ -1,16 +1,19 @@
 /*
  * File: app/src/main/java/com/focusflow/local/FocusFlowApp.kt
- * Purpose: Application entry point for manual dependency creation (local Room DB, Prefs, TimerManager).
+ * Purpose: Application entry point for manual dependency creation (local DB, Prefs, timer, usage).
  * Called by: Android OS before MainActivity or any receiver/service starts.
  * What can break it: All dependencies are purely local; zero network clients or login state exist here.
  */
 package com.focusflow.local
 
 import android.app.Application
+import com.focusflow.local.core.PermissionChecker
 import com.focusflow.local.data.AppDatabase
 import com.focusflow.local.data.Prefs
 import com.focusflow.local.focus.TimerManager
 import com.focusflow.local.focus.TimerNotifications
+import com.focusflow.local.usage.InstalledAppsLoader
+import com.focusflow.local.usage.UsageMonitor
 
 class FocusFlowApp : Application() {
 
@@ -26,6 +29,15 @@ class FocusFlowApp : Application() {
     lateinit var timerManager: TimerManager
         private set
 
+    lateinit var permissionChecker: PermissionChecker
+        private set
+
+    lateinit var usageMonitor: UsageMonitor
+        private set
+
+    lateinit var installedAppsLoader: InstalledAppsLoader
+        private set
+
     override fun onCreate() {
         super.onCreate()
         database = AppDatabase.getInstance(this)
@@ -38,5 +50,8 @@ class FocusFlowApp : Application() {
             dao = database.appDao(),
             notifications = timerNotifications
         )
+        permissionChecker = PermissionChecker(this)
+        usageMonitor = UsageMonitor(this, permissionChecker)
+        installedAppsLoader = InstalledAppsLoader(this)
     }
 }

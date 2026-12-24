@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 3 — Permissions, usage monitor, and Limits list
+- Added `PACKAGE_USAGE_STATS` and `<queries>` (launcher apps only, no `QUERY_ALL_PACKAGES`) to `AndroidManifest.xml`.
+- Added `PermissionChecker.kt` for Usage Access, Accessibility, Notifications, and App Info (Android 13+ restricted setting help).
+- Added `UsageEventCalculator.kt` and `UsageMonitor.kt` using `UsageStatsManager.queryEvents` with midnight-crossing handling.
+- Added `InstalledAppsLoader.kt` flagging protected system apps (dialer, launcher, keyboard, System UI, FocusFlow).
+- Added `LimitsUiState.kt`, `LimitsViewModel.kt`, `LimitsDialogs.kt`, and full Phase 3 `LimitsScreen.kt` (permission cards, Accessibility disclosure dialog, search, daily limit editor, `Block in Focus`, and `Distracting` toggles).
+- Added `ON_RESUME` refresh in `MainActivity.kt` and unit tests in `UsageEventCalculatorTest.kt`.
+- Note: No new libraries were added. Build and device checks are pending JDK 17 and Android SDK installation.
+
 ### Phase 2 — Local database, timer, sessions, and streak
 - Added Room (`2.6.1`), KSP (`2.0.21-1.0.28`), Coroutines (`1.9.0`), and Lifecycle ViewModel Compose (`2.8.7`) pinned in `gradle/libs.versions.toml`.
 - Added local-only Room database (`Entities.kt`, `AppDao.kt`, `AppDatabase.kt`) with no `fallbackToDestructiveMigration`, no login, and no cloud sync.

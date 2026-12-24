@@ -1,6 +1,6 @@
 /*
  * File: app/src/main/java/com/focusflow/local/MainActivity.kt
- * Purpose: Hosts the bottom navigation bar, requests POST_NOTIFICATIONS safely, and switches tabs.
+ * Purpose: Hosts the bottom navigation bar, handles permission prompts/resume refreshes, and switches tabs.
  * Called by: Android OS launcher intent defined in AndroidManifest.xml.
  * What can break it: Putting business logic or database queries here makes the activity hard to maintain.
  */
@@ -28,6 +28,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,11 +38,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.focusflow.local.core.Constants
 import com.focusflow.local.ui.focus.FocusScreen
 import com.focusflow.local.ui.focus.FocusViewModel
 import com.focusflow.local.ui.limits.LimitsScreen
+import com.focusflow.local.ui.limits.LimitsViewModel
 import com.focusflow.local.ui.stats.StatsScreen
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowTheme
@@ -76,6 +81,7 @@ private val mainTabs = listOf(
 private fun FocusFlowNavigationHost() {
     val context = LocalContext.current
     val app = context.applicationContext as FocusFlowApp
+
     val focusViewModel: FocusViewModel = viewModel(
         factory = FocusViewModel.Factory(
             timerManager = app.timerManager,
@@ -83,11 +89,36 @@ private fun FocusFlowNavigationHost() {
             notifications = app.timerNotifications
         )
     )
+    val limitsViewModel: LimitsViewModel = viewModel(
+        factory = LimitsViewModel.Factory(
+            permissionChecker = app.permissionChecker,
+            usageMonitor = app.usageMonitor,
+            appsLoader = app.installedAppsLoader,
+            dao = app.database.appDao()
+        )
+    )
+
     val focusUiState by focusViewModel.uiState.collectAsState()
+    val limitsUiState by limitsViewModel.uiState.collectAsState()
+
+    // Recheck permissions and usage totals whenever the user returns from system Settings.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                limitsViewModel.refresh()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) {
+        limitsViewModel.refresh()
         focusViewModel.startSession()
     }
 
@@ -139,7 +170,24 @@ private fun FocusFlowNavigationHost() {
                 modifier = contentModifier
             )
             Constants.ROUTE_YOUTUBE -> YouTubeScreen(modifier = contentModifier)
-            Constants.ROUTE_LIMITS -> LimitsScreen(modifier = contentModifier)
+            Constants.ROUTE_LIMITS -> LimitsScreen(
+                uiState = limitsUiState,
+                onSearchQueryChange = limitsViewModel::updateSearchQuery,
+                onUsageAccessClick = limitsViewModel::onUsageAccessClick,
+                onAccessibilityClick = limitsViewModel::onAccessibilityClick,
+                onNotificationsClick = limitsViewModel::onNotificationsClick,
+                onAppInfoClick = limitsViewModel::onAppInfoClick,
+                onDismissAccessibilityDialog = limitsViewModel::dismissAccessibilityDialog,
+                onConfirmOpenAccessibility = limitsViewModel::confirmOpenAccessibilitySettings,
+                onSetLimitClick = limitsViewModel::openLimitDialog,
+                onToggleBlockInFocus = limitsViewModel::toggleBlockInFocus,
+                onToggleDistracting = limitsViewModel::toggleDistracting,
+                onLimitTextChange = limitsViewModel::updateEditingLimitText,
+                onSaveLimit = limitsViewModel::saveEditingLimit,
+                onClearLimit = limitsViewModel::clearEditingLimit,
+                onDismissLimitDialog = limitsViewModel::dismissLimitDialog,
+                modifier = contentModifier
+            )
             Constants.ROUTE_STATS -> StatsScreen(modifier = contentModifier)
             else -> FocusScreen(
                 uiState = focusUiState,
