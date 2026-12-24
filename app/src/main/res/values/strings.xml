@@ -55,10 +55,24 @@
     <string name="outcome_cancelled">Cancelled</string>
     <string name="outcome_emergency_exit">Emergency exit</string>
 
-    <!-- Phase 1 YouTube screen -->
+    <!-- Phase 6 YouTube Study screen -->
     <string name="youtube_screen_title">YouTube Study</string>
-    <string name="youtube_screen_subtitle">Playlist sync, RSS feeds, and the embedded study player arrive in Phase 6.</string>
+    <string name="youtube_input_label">Playlist ID, URL, or Channel ID (UC…)</string>
+    <string name="youtube_add_btn">Sync</string>
+    <string name="youtube_refresh_btn">Refresh</string>
+    <string name="youtube_loading">Syncing feed…</string>
+    <string name="youtube_empty_playlists">Add a playlist ID, playlist URL, or UC… channel ID to start studying.</string>
+    <string name="youtube_empty_videos">No videos synced yet.</string>
+    <string name="youtube_error_handle">@handles are not supported. Use a playlist ID, playlist URL, or UC… channel ID.</string>
+    <string name="youtube_error_invalid_link">Enter a valid playlist ID, playlist URL (?list=…), or channel ID (UC…).</string>
+    <string name="youtube_error_network">Could not refresh (offline or YouTube unreachable). Existing videos were kept.</string>
+    <string name="youtube_progress_label">%1$d of %2$d synced videos watched</string>
+    <string name="youtube_watched_badge">Watched</string>
     <string name="youtube_offline_note">Saved videos stay available offline once synced.</string>
+    <string name="youtube_player_back">Back to list</string>
+    <string name="youtube_player_ended_title">Video finished</string>
+    <string name="youtube_player_ended_body">Marked as watched. Head back to continue your playlist without distractions.</string>
+    <string name="youtube_player_embed_error">This video cannot be embedded here. It was not marked as watched.</string>
 
     <!-- Phase 3 Limits screen -->
     <string name="limits_screen_title">App Limits</string>

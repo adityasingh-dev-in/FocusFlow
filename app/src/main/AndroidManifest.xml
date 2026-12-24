@@ -18,6 +18,9 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- Phase 6 permission: used only for YouTube RSS sync and the embedded study player. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Query only launchable apps instead of requesting QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>

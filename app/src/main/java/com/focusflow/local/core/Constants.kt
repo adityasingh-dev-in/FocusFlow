@@ -71,6 +71,10 @@ object Constants {
     // Accessibility service class path used to check enabled state (service added in Phase 4)
     const val ACCESSIBILITY_SERVICE_CLASS = "com.focusflow.local.blocking.FocusAccessibilityService"
 
-    // YouTube player referrer base URL to avoid Error 153 (used starting in Phase 6)
+    // YouTube RSS feed & player referrer base URL (prevents Error 153)
     const val YOUTUBE_PLAYER_BASE_URL = "https://com.focusflow.local"
+    const val YOUTUBE_RSS_PLAYLIST_URL = "https://www.youtube.com/feeds/videos.xml?playlist_id="
+    const val YOUTUBE_RSS_CHANNEL_URL = "https://www.youtube.com/feeds/videos.xml?channel_id="
+    const val YOUTUBE_WATCHED_THRESHOLD_RATIO = 0.90
+    const val YOUTUBE_HTTP_TIMEOUT_MS = 10_000
 }

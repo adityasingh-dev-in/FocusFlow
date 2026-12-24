@@ -51,6 +51,7 @@ import com.focusflow.local.ui.stats.StatsScreen
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowTheme
 import com.focusflow.local.ui.youtube.YouTubeScreen
+import com.focusflow.local.ui.youtube.YouTubeViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -98,9 +99,13 @@ private fun FocusFlowNavigationHost() {
             prefs = app.prefs
         )
     )
+    val youTubeViewModel: YouTubeViewModel = viewModel(
+        factory = YouTubeViewModel.Factory(repository = app.youTubeRepository)
+    )
 
     val focusUiState by focusViewModel.uiState.collectAsState()
     val limitsUiState by limitsViewModel.uiState.collectAsState()
+    val youTubeUiState by youTubeViewModel.uiState.collectAsState()
 
     // Recheck permissions and usage totals whenever the user returns from system Settings.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -176,7 +181,18 @@ private fun FocusFlowNavigationHost() {
                 onDismissEmergencyExit = focusViewModel::dismissEmergencyExitDialog,
                 modifier = contentModifier
             )
-            Constants.ROUTE_YOUTUBE -> YouTubeScreen(modifier = contentModifier)
+            Constants.ROUTE_YOUTUBE -> YouTubeScreen(
+                uiState = youTubeUiState,
+                onInputChange = youTubeViewModel::updateInput,
+                onAddClick = youTubeViewModel::addAndSyncFromInput,
+                onSelectPlaylist = youTubeViewModel::selectPlaylist,
+                onRefreshClick = youTubeViewModel::refreshSelectedPlaylist,
+                onVideoClick = youTubeViewModel::openVideo,
+                onClosePlayer = youTubeViewModel::closePlayer,
+                onProgressUpdate = youTubeViewModel::saveVideoProgress,
+                onMarkWatched = youTubeViewModel::markVideoWatched,
+                modifier = contentModifier
+            )
             Constants.ROUTE_LIMITS -> LimitsScreen(
                 uiState = limitsUiState,
                 onSearchQueryChange = limitsViewModel::updateSearchQuery,

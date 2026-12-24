@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Phase 6 — YouTube RSS sync and embedded Study player
+- Added `INTERNET` permission to `AndroidManifest.xml` (used solely for YouTube RSS sync and embedded player).
+- Added `youtube/LinkParser.kt` + `LinkParserTest.kt` (supports playlist ID/URL and `UC...` channel ID; rejects `@handles` clearly).
+- Added `youtube/FeedParser.kt` + `FeedParserTest.kt` (XXE-safe JDK XML parsing, no external library added).
+- Added `youtube/YouTubeRepository.kt` (merges new videos and metadata without overwriting watched state or `lastPositionSec`).
+- Added `youtube/PlayerScreen.kt` (loads IFrame API with base URL `https://com.focusflow.local` to prevent Error 153, blocks navigation out of player, marks watched at 90% or end, covers related videos with end screen, destroys WebView on exit).
+- Added `YouTubeUiState.kt`, `YouTubeViewModel.kt`, and full `YouTubeScreen.kt`, wired in `FocusFlowApp.kt` and `MainActivity.kt`.
+
 ### Phase 5 — Strict Mode, Device Admin, Emergency Exit, and GitHub Actions
 - Added `res/xml/device_admin.xml` and `blocking/AdminReceiver.kt` for optional uninstall prevention (registered with `BIND_DEVICE_ADMIN`).
 - Added `blocking/StrictModeHelper.kt` to dynamically resolve Settings and Package Installer packages and validate the emergency exit sentence.

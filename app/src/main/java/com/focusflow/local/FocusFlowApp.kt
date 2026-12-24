@@ -14,6 +14,7 @@ import com.focusflow.local.focus.TimerManager
 import com.focusflow.local.focus.TimerNotifications
 import com.focusflow.local.usage.InstalledAppsLoader
 import com.focusflow.local.usage.UsageMonitor
+import com.focusflow.local.youtube.YouTubeRepository
 
 class FocusFlowApp : Application() {
 
@@ -38,6 +39,9 @@ class FocusFlowApp : Application() {
     lateinit var installedAppsLoader: InstalledAppsLoader
         private set
 
+    lateinit var youTubeRepository: YouTubeRepository
+        private set
+
     override fun onCreate() {
         super.onCreate()
         database = AppDatabase.getInstance(this)
@@ -53,5 +57,6 @@ class FocusFlowApp : Application() {
         permissionChecker = PermissionChecker(this)
         usageMonitor = UsageMonitor(this, permissionChecker)
         installedAppsLoader = InstalledAppsLoader(this)
+        youTubeRepository = YouTubeRepository(database.appDao())
     }
 }

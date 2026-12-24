@@ -50,6 +50,15 @@ interface AppDao {
         position: Int
     )
 
+    @Query("SELECT * FROM study_videos WHERE playlistId = :playlistId ORDER BY position ASC")
+    fun observeVideosForPlaylist(playlistId: String): Flow<List<StudyVideo>>
+
+    @Query("UPDATE study_videos SET isWatched = 1, watchedAtMs = :watchedAtMs WHERE playlistId = :playlistId AND videoId = :videoId")
+    suspend fun markVideoWatched(playlistId: String, videoId: String, watchedAtMs: Long)
+
+    @Query("UPDATE study_videos SET lastPositionSec = :positionSec WHERE playlistId = :playlistId AND videoId = :videoId")
+    suspend fun updateVideoPosition(playlistId: String, videoId: String, positionSec: Int)
+
     // --- App rules & daily usage (used starting in Phases 3 and 7) ---
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
