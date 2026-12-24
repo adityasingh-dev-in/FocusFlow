@@ -45,10 +45,16 @@ fun FocusScreen(
     onSelectPresetMinutes: (Int) -> Unit,
     onCustomMinutesChange: (String) -> Unit,
     onTagChange: (String) -> Unit,
+    onToggleStrictMode: () -> Unit,
     onStartClick: () -> Unit,
+    onConfirmStrictStart: () -> Unit,
+    onDismissStrictConfirm: () -> Unit,
     onPauseClick: () -> Unit,
     onResumeClick: () -> Unit,
     onStopClick: () -> Unit,
+    onEmergencyInputChange: (String) -> Unit,
+    onConfirmEmergencyExit: () -> Unit,
+    onDismissEmergencyExit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -112,11 +118,21 @@ fun FocusScreen(
                     color = FocusFlowColors.FocusGreen
                 )
 
+                if (uiState.isStrictActive) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.focus_strict_active_badge),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = FocusFlowColors.StrictRed
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(FocusFlowDimensions.CardPadding))
 
                 TimerControlsRow(
                     isRunning = uiState.isRunning,
                     isPaused = uiState.isPaused,
+                    isStrictActive = uiState.isStrictActive,
                     canStart = !uiState.customMinutesError,
                     onStartClick = onStartClick,
                     onPauseClick = onPauseClick,
@@ -157,6 +173,15 @@ fun FocusScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (uiState.selectedMode != Prefs.MODE_STOPWATCH) {
+                    Spacer(modifier = Modifier.height(FocusFlowDimensions.SectionSpacing))
+                    FilterChip(
+                        selected = uiState.strictModeSelected,
+                        onClick = onToggleStrictMode,
+                        label = { Text(stringResource(R.string.focus_strict_toggle_label)) }
                     )
                 }
             }
@@ -219,6 +244,24 @@ fun FocusScreen(
             color = FocusFlowColors.StrictRed
         )
     }
+
+    if (uiState.showStrictConfirmDialog) {
+        StrictModeConfirmDialog(
+            onConfirmStart = onConfirmStrictStart,
+            onDismiss = onDismissStrictConfirm
+        )
+    }
+
+    if (uiState.showEmergencyExitDialog) {
+        EmergencyExitDialog(
+            inputText = uiState.emergencyExitInput,
+            sentenceMatched = uiState.emergencyExitSentenceMatched,
+            remainingSeconds = uiState.emergencyExitRemainingSeconds,
+            onInputChange = onEmergencyInputChange,
+            onConfirmExit = onConfirmEmergencyExit,
+            onDismiss = onDismissEmergencyExit
+        )
+    }
 }
 
 @Composable
@@ -274,6 +317,7 @@ private fun PresetRow(
 private fun TimerControlsRow(
     isRunning: Boolean,
     isPaused: Boolean,
+    isStrictActive: Boolean,
     canStart: Boolean,
     onStartClick: () -> Unit,
     onPauseClick: () -> Unit,
@@ -288,6 +332,13 @@ private fun TimerControlsRow(
                 colors = ButtonDefaults.buttonColors(containerColor = FocusFlowColors.FocusGreen)
             ) {
                 Text(stringResource(R.string.focus_start), color = FocusFlowColors.Background)
+            }
+        } else if (isStrictActive) {
+            OutlinedButton(onClick = onStopClick) {
+                Text(
+                    text = stringResource(R.string.focus_emergency_exit_btn),
+                    color = FocusFlowColors.StrictRed
+                )
             }
         } else {
             Button(

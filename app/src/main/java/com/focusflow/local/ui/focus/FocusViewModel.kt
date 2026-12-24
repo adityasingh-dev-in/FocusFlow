@@ -10,6 +10,7 @@ package com.focusflow.local.ui.focus
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.focusflow.local.blocking.StrictModeHelper
 import com.focusflow.local.core.Constants
 import com.focusflow.local.data.ActiveTimerState
 import com.focusflow.local.data.AppDao
@@ -35,6 +36,7 @@ class FocusViewModel(
     val uiState: StateFlow<FocusUiState> = _uiState.asStateFlow()
 
     private var tickJob: Job? = null
+    private var emergencyCountdownJob: Job? = null
 
     init {
         observeSessions()
@@ -106,7 +108,35 @@ class FocusViewModel(
         _uiState.update { it.copy(tagText = input) }
     }
 
-    fun startSession() {
+    fun toggleStrictModeSelection() {
+        if (_uiState.value.isRunning) {
+            return
+        }
+        _uiState.update { it.copy(strictModeSelected = !it.strictModeSelected) }
+    }
+
+    fun requestStartSession() {
+        val current = _uiState.value
+        if (current.customMinutesError) {
+            return
+        }
+        if (current.strictModeSelected && current.selectedMode != Prefs.MODE_STOPWATCH) {
+            _uiState.update { it.copy(showStrictConfirmDialog = true) }
+        } else {
+            startSession(isStrict = false)
+        }
+    }
+
+    fun dismissStrictConfirmDialog() {
+        _uiState.update { it.copy(showStrictConfirmDialog = false) }
+    }
+
+    fun confirmStartStrictSession() {
+        _uiState.update { it.copy(showStrictConfirmDialog = false) }
+        startSession(isStrict = true)
+    }
+
+    fun startSession(isStrict: Boolean = false) {
         val current = _uiState.value
         if (current.customMinutesError) {
             return
@@ -126,7 +156,8 @@ class FocusViewModel(
                 phase = Prefs.PHASE_FOCUS,
                 tag = current.tagText,
                 durationMinutes = durationMinutes,
-                pomodoroCycle = 1
+                pomodoroCycle = 1,
+                isStrict = isStrict
             )
             applyActiveTimer(
                 state = result.state,
@@ -161,10 +192,82 @@ class FocusViewModel(
     }
 
     fun stopSession() {
+        if (_uiState.value.isStrictActive) {
+            openEmergencyExitDialog()
+            return
+        }
         tickJob?.cancel()
         viewModelScope.launch {
             timerManager.stopActiveSession()
             resetToIdle()
+        }
+    }
+
+    fun openEmergencyExitDialog() {
+        emergencyCountdownJob?.cancel()
+        _uiState.update {
+            it.copy(
+                showEmergencyExitDialog = true,
+                emergencyExitInput = "",
+                emergencyExitSentenceMatched = false,
+                emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS
+            )
+        }
+    }
+
+    fun dismissEmergencyExitDialog() {
+        emergencyCountdownJob?.cancel()
+        _uiState.update {
+            it.copy(
+                showEmergencyExitDialog = false,
+                emergencyExitInput = "",
+                emergencyExitSentenceMatched = false,
+                emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS
+            )
+        }
+    }
+
+    fun updateEmergencyExitInput(input: String) {
+        val matched = StrictModeHelper.isEmergencySentenceMatching(input)
+        val wasMatched = _uiState.value.emergencyExitSentenceMatched
+        _uiState.update { it.copy(emergencyExitInput = input, emergencyExitSentenceMatched = matched) }
+
+        if (matched && !wasMatched) {
+            startEmergencyCountdown()
+        } else if (!matched && wasMatched) {
+            emergencyCountdownJob?.cancel()
+            _uiState.update {
+                it.copy(emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS)
+            }
+        }
+    }
+
+    fun confirmEmergencyExit() {
+        val state = _uiState.value
+        if (!state.emergencyExitSentenceMatched || state.emergencyExitRemainingSeconds > 0) {
+            return
+        }
+        emergencyCountdownJob?.cancel()
+        tickJob?.cancel()
+        viewModelScope.launch {
+            timerManager.emergencyExitStrictSession()
+            dismissEmergencyExitDialog()
+            resetToIdle()
+        }
+    }
+
+    private fun startEmergencyCountdown() {
+        emergencyCountdownJob?.cancel()
+        _uiState.update {
+            it.copy(emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS)
+        }
+        emergencyCountdownJob = viewModelScope.launch {
+            var remaining = Constants.STRICT_EMERGENCY_WAIT_SECONDS
+            while (remaining > 0) {
+                delay(Constants.MILLIS_PER_SECOND)
+                remaining -= 1
+                _uiState.update { it.copy(emergencyExitRemainingSeconds = remaining) }
+            }
         }
     }
 
@@ -266,6 +369,7 @@ class FocusViewModel(
                 tagText = state.tag,
                 isRunning = true,
                 isPaused = state.isPaused,
+                isStrictActive = state.wasStrict,
                 activePhase = state.phase,
                 pomodoroCycle = state.pomodoroCycle,
                 displayTimeMs = displayMsFor(state),
@@ -293,6 +397,7 @@ class FocusViewModel(
             state.copy(
                 isRunning = false,
                 isPaused = false,
+                isStrictActive = false,
                 activePhase = Prefs.PHASE_FOCUS,
                 pomodoroCycle = 1,
                 displayTimeMs = idleMs,

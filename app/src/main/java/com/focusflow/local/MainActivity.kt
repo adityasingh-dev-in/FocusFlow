@@ -120,7 +120,7 @@ private fun FocusFlowNavigationHost() {
         contract = ActivityResultContracts.RequestPermission()
     ) {
         limitsViewModel.refresh()
-        focusViewModel.startSession()
+        focusViewModel.requestStartSession()
     }
 
     var selectedRoute by rememberSaveable { mutableStateOf(Constants.ROUTE_FOCUS) }
@@ -156,18 +156,24 @@ private fun FocusFlowNavigationHost() {
                 onSelectPresetMinutes = focusViewModel::selectPresetMinutes,
                 onCustomMinutesChange = focusViewModel::updateCustomMinutes,
                 onTagChange = focusViewModel::updateTag,
+                onToggleStrictMode = focusViewModel::toggleStrictModeSelection,
                 onStartClick = {
                     val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         !app.timerNotifications.hasNotificationPermission()
                     if (needsPermission) {
                         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else {
-                        focusViewModel.startSession()
+                        focusViewModel.requestStartSession()
                     }
                 },
+                onConfirmStrictStart = focusViewModel::confirmStartStrictSession,
+                onDismissStrictConfirm = focusViewModel::dismissStrictConfirmDialog,
                 onPauseClick = focusViewModel::pauseSession,
                 onResumeClick = focusViewModel::resumeSession,
                 onStopClick = focusViewModel::stopSession,
+                onEmergencyInputChange = focusViewModel::updateEmergencyExitInput,
+                onConfirmEmergencyExit = focusViewModel::confirmEmergencyExit,
+                onDismissEmergencyExit = focusViewModel::dismissEmergencyExitDialog,
                 modifier = contentModifier
             )
             Constants.ROUTE_YOUTUBE -> YouTubeScreen(modifier = contentModifier)
@@ -197,10 +203,16 @@ private fun FocusFlowNavigationHost() {
                 onSelectPresetMinutes = focusViewModel::selectPresetMinutes,
                 onCustomMinutesChange = focusViewModel::updateCustomMinutes,
                 onTagChange = focusViewModel::updateTag,
-                onStartClick = focusViewModel::startSession,
+                onToggleStrictMode = focusViewModel::toggleStrictModeSelection,
+                onStartClick = focusViewModel::requestStartSession,
+                onConfirmStrictStart = focusViewModel::confirmStartStrictSession,
+                onDismissStrictConfirm = focusViewModel::dismissStrictConfirmDialog,
                 onPauseClick = focusViewModel::pauseSession,
                 onResumeClick = focusViewModel::resumeSession,
                 onStopClick = focusViewModel::stopSession,
+                onEmergencyInputChange = focusViewModel::updateEmergencyExitInput,
+                onConfirmEmergencyExit = focusViewModel::confirmEmergencyExit,
+                onDismissEmergencyExit = focusViewModel::dismissEmergencyExitDialog,
                 modifier = contentModifier
             )
         }

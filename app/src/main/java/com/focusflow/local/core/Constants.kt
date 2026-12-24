@@ -55,6 +55,7 @@ object Constants {
     const val MINDFUL_DELAY_SECONDS = 5
     const val MINDFUL_GRACE_PERIOD_MS = 5 * 60 * 1000L
     const val STRICT_EMERGENCY_WAIT_SECONDS = 60
+    const val STRICT_EXIT_SENTENCE = "I choose to leave this strict focus session"
     const val SHORTS_BACK_DEBOUNCE_MS = 1_500L
 
     // App limit input bounds

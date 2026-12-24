@@ -133,9 +133,15 @@ class FocusAccessibilityService : AccessibilityService() {
             BlockContext(
                 packageName = packageName,
                 protectedPackages = protectedPackages,
+                strictBlockedSystemPackages = if (activeTimer?.wasStrict == true) {
+                    StrictModeHelper.resolveStrictBlockedSystemPackages(this)
+                } else {
+                    emptySet()
+                },
                 rule = rule,
                 usedMinutesToday = usedMinutesToday,
                 isFocusSessionActive = activeTimer != null && !activeTimer.isPaused,
+                isStrictModeActive = activeTimer?.wasStrict == true,
                 focusEndTimeWallMs = activeTimer?.endTimeWallMs ?: 0L,
                 nowWallMs = nowWallMs,
                 whitelistModeEnabled = whitelistEnabled,
@@ -164,6 +170,13 @@ class FocusAccessibilityService : AccessibilityService() {
                     overlay.showBlocked(
                         packageName = packageName,
                         message = getString(R.string.overlay_reason_whitelist),
+                        onCloseApp = { performGlobalAction(GLOBAL_ACTION_HOME) }
+                    )
+                }
+                BlockDecision.BlockStrictSettings -> {
+                    overlay.showBlocked(
+                        packageName = packageName,
+                        message = getString(R.string.overlay_reason_strict_settings),
                         onCloseApp = { performGlobalAction(GLOBAL_ACTION_HOME) }
                     )
                 }

@@ -15,14 +15,17 @@ sealed class BlockDecision {
     data class BlockDailyLimit(val limitMinutes: Int) : BlockDecision()
     data object BlockFocusSession : BlockDecision()
     data object BlockWhitelistMode : BlockDecision()
+    data object BlockStrictSettings : BlockDecision()
 }
 
 data class BlockContext(
     val packageName: String,
     val protectedPackages: Set<String>,
+    val strictBlockedSystemPackages: Set<String> = emptySet(),
     val rule: AppRule?,
     val usedMinutesToday: Int,
     val isFocusSessionActive: Boolean,
+    val isStrictModeActive: Boolean = false,
     val focusEndTimeWallMs: Long,
     val nowWallMs: Long,
     val whitelistModeEnabled: Boolean,
@@ -61,6 +64,11 @@ object BlockRules {
             isFocusEndTimeValid(context.focusEndTimeWallMs, context.nowWallMs)
 
         if (focusBlockingActive) {
+            if (context.isStrictModeActive &&
+                context.strictBlockedSystemPackages.contains(context.packageName)
+            ) {
+                return BlockDecision.BlockStrictSettings
+            }
             if (context.whitelistModeEnabled) {
                 // Whitelist mode blocks every non-protected app unless explicitly marked allowed
                 // (for now, blockInFocus == false apps stay allowed when explicitly saved in rules).

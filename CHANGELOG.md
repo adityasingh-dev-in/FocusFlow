@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Phase 5 — Strict Mode, Device Admin, Emergency Exit, and GitHub Actions
+- Added `res/xml/device_admin.xml` and `blocking/AdminReceiver.kt` for optional uninstall prevention (registered with `BIND_DEVICE_ADMIN`).
+- Added `blocking/StrictModeHelper.kt` to dynamically resolve Settings and Package Installer packages and validate the emergency exit sentence.
+- Updated `BlockRules.kt`, `FocusAccessibilityService.kt`, and `TimerManager.kt` so Strict Mode blocks Settings/installer screens, disables Pause, and logs `EMERGENCY_EXIT` on early exit.
+- Added `FocusDialogs.kt`, Strict Mode toggle/confirmation dialog, and typed + 60-second Emergency Exit dialog in `FocusScreen.kt` / `FocusViewModel.kt`.
+- Added `.github/workflows/android-build.yml` for cloud builds and unit tests via GitHub Actions.
+- Added Strict Mode unit tests in `BlockRulesTest.kt`.
+- Note: No new libraries were added. Build and device checks are pending GitHub Actions push or local JDK/SDK install.
+
 ### Phase 4 — Accessibility service, overlay blocker, and app limits
 - Added `res/xml/accessibility_service_config.xml` (`flagReportViewIds`, `notificationTimeout="150"`, both window event types).
 - Registered `FocusAccessibilityService` in `AndroidManifest.xml` with `BIND_ACCESSIBILITY_SERVICE`.

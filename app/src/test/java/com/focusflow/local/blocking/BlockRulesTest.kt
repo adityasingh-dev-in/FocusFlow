@@ -140,4 +140,51 @@ class BlockRulesTest {
         assertTrue(decision is BlockDecision.PauseAndBreathe)
         assertEquals(5, (decision as BlockDecision.PauseAndBreathe).delaySec)
     }
+
+    @Test
+    fun strictModeBlocksSettingsAndInstallerPackages() {
+        val strictSet = setOf("com.android.settings", "com.google.android.packageinstaller")
+        val decision = BlockRules.evaluate(
+            BlockContext(
+                packageName = "com.android.settings",
+                protectedPackages = protectedSet,
+                strictBlockedSystemPackages = strictSet,
+                rule = null,
+                usedMinutesToday = 0,
+                isFocusSessionActive = true,
+                isStrictModeActive = true,
+                focusEndTimeWallMs = validEndMs,
+                nowWallMs = nowMs,
+                whitelistModeEnabled = false,
+                graceUntilMs = null
+            )
+        )
+        assertEquals(BlockDecision.BlockStrictSettings, decision)
+    }
+
+    @Test
+    fun strictModeNeverBlocksProtectedDialer() {
+        val strictSet = setOf("com.android.settings", "com.android.dialer")
+        val decision = BlockRules.evaluate(
+            BlockContext(
+                packageName = "com.android.dialer",
+                protectedPackages = protectedSet,
+                strictBlockedSystemPackages = strictSet,
+                rule = null,
+                usedMinutesToday = 0,
+                isFocusSessionActive = true,
+                isStrictModeActive = true,
+                focusEndTimeWallMs = validEndMs,
+                nowWallMs = nowMs,
+                whitelistModeEnabled = true,
+                graceUntilMs = null
+            )
+        )
+        assertEquals(BlockDecision.Allow, decision)
+    }
+
+    @Test
+    fun emergencySentenceMatchingIgnoresCaseAndWhitespace() {
+        assertTrue(StrictModeHelper.isEmergencySentenceMatching("  i choose to leave this strict focus session  "))
+    }
 }

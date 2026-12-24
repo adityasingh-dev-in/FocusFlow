@@ -42,7 +42,8 @@ class TimerManager(
         phase: String,
         tag: String,
         durationMinutes: Int,
-        pomodoroCycle: Int = 1
+        pomodoroCycle: Int = 1,
+        isStrict: Boolean = false
     ): StartTimerResult {
         val safeMinutes = durationMinutes.coerceIn(
             Constants.FOCUS_MIN_DURATION_MINUTES,
@@ -67,7 +68,7 @@ class TimerManager(
             pausedRemainingMs = 0L,
             elapsedBeforePauseMs = 0L,
             pomodoroCycle = pomodoroCycle,
-            wasStrict = false
+            wasStrict = isStrict
         )
 
         prefs.saveActiveTimer(state)
@@ -199,12 +200,22 @@ class TimerManager(
 
     suspend fun stopActiveSession(): Boolean {
         val active = prefs.readActiveTimer() ?: return false
+        if (active.wasStrict) {
+            // Strict Mode sessions can only exit early via emergencyExitStrictSession().
+            return false
+        }
         val outcome = if (active.mode == Prefs.MODE_STOPWATCH) {
             SessionOutcome.COMPLETED
         } else {
             SessionOutcome.CANCELLED
         }
         finishSession(active, outcome)
+        return true
+    }
+
+    suspend fun emergencyExitStrictSession(): Boolean {
+        val active = prefs.readActiveTimer() ?: return false
+        finishSession(active, SessionOutcome.EMERGENCY_EXIT)
         return true
     }
 

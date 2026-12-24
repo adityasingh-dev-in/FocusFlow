@@ -114,6 +114,25 @@
     <string name="overlay_btn_continue">Continue (5 min grace)</string>
     <string name="overlay_btn_close_app">Close App</string>
 
+    <!-- Phase 5 Strict Mode and Emergency Exit -->
+    <string name="device_admin_description">Helps prevent accidental uninstall of FocusFlow during Strict Mode. Turn it off here before uninstalling.</string>
+    <string name="device_admin_disable_warning">Turning off Device Admin removes uninstall protection during Strict Mode.</string>
+    <string name="focus_strict_toggle_label">Strict Mode</string>
+    <string name="focus_strict_active_badge">Strict Mode active · No pause</string>
+    <string name="focus_strict_confirm_title">Start Strict Mode?</string>
+    <string name="focus_strict_confirm_body">During this session, FocusFlow blocks apps marked Block in Focus, plus your phone\'s Settings and Package Installer screens. Calls, emergency calling, launcher, keyboard, System UI, and FocusFlow always stay open.\n\nStrict Mode adds friction. It is not an unbreakable lock. To leave early, use Emergency Exit (type a sentence and wait 60 seconds).</string>
+    <string name="focus_strict_confirm_start">Start Strict</string>
+    <string name="focus_strict_confirm_cancel">Cancel</string>
+    <string name="focus_emergency_exit_btn">Emergency Exit</string>
+    <string name="focus_emergency_exit_title">Emergency Exit</string>
+    <string name="focus_emergency_exit_instruction">Type this exact sentence to unlock the exit timer:\n%1$s</string>
+    <string name="focus_emergency_exit_input_label">Confirmation sentence</string>
+    <string name="focus_emergency_exit_wait">Please wait %1$d seconds…</string>
+    <string name="focus_emergency_exit_ready">You can end the session now.</string>
+    <string name="focus_emergency_exit_confirm">End Session</string>
+    <string name="focus_emergency_exit_cancel">Stay Focused</string>
+    <string name="overlay_reason_strict_settings">Settings and installer screens are blocked during Strict Mode. Use Emergency Exit inside FocusFlow if needed.</string>
+
     <!-- Phase 1 Stats screen -->
     <string name="stats_screen_title">Stats</string>
     <string name="stats_screen_subtitle">The 7-day study vs. distracting time chart and insights arrive in Phases 7 and 10.</string>

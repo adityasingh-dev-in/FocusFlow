@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  File: app/src/main/res/xml/device_admin.xml
+  Purpose: Minimal Device Admin policy declaration for optional uninstall prevention (Phase 5).
+  Called by: Android DevicePolicyManager via AdminReceiver in AndroidManifest.xml.
+  What can break it: Requesting unnecessary policies like wipe-data scares users and violates minimalism.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies />
+</device-admin>
