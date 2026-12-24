@@ -11,7 +11,7 @@ object Constants {
 
     // Database
     const val DATABASE_NAME = "focusflow.db"
-    const val DATABASE_VERSION = 3
+    const val DATABASE_VERSION = 4
 
     // SharedPreferences
     const val PREFS_NAME = "focusflow_prefs"
@@ -110,6 +110,15 @@ object Constants {
     )
 
     val KNOWN_BROWSER_PACKAGES = BROWSER_ADDRESS_BAR_VIEW_IDS.keys
+
+    // Schedule reminders (Phase 10)
+    const val ACTION_SCHEDULE_REMINDER = "com.focusflow.local.ACTION_SCHEDULE_REMINDER"
+    const val EXTRA_SCHEDULE_TITLE = "extra_schedule_title"
+    const val EXTRA_SCHEDULE_MINUTES = "extra_schedule_minutes"
+    const val SCHEDULE_CHANNEL_ID = "focus_schedule_channel"
+    const val SCHEDULE_NOTIFICATION_ID_BASE = 4000
+    const val DEFAULT_SCREEN_TIME_GOAL_MINUTES = 180
+    const val DEFAULT_BREAK_REMINDER_MINUTES = 45
 
     // Stats chart window
     const val STATS_CHART_DAYS = 7

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Phase 10 — Schedules, goals, reminders, and Regain-style insights
+- Bumped `DATABASE_VERSION` to `4` with manual `MIGRATION_3_4` adding `schedules` and `daily_goals` tables.
+- Added `focus/ScheduleManager.kt` and wired `ACTION_SCHEDULE_REMINDER` + `BOOT_COMPLETED` rescheduling in `TimerAlarmReceiver.kt` and `AndroidManifest.xml`.
+- Added local date-scoped Reels/Shorts scroll counter in `Prefs.kt` and `FocusAccessibilityService.kt` (integer count only, zero screen text stored).
+- Added today's insights (Reels scrolled today, YouTube watch minutes today, 7-day time per tag), daily schedules card, and screen-time/break goal display in `StatsScreen.kt`.
+
 ### Phase 9 — Website blocker, Adult-site blocker toggle, and Browser Study Mode
 - Bumped `DATABASE_VERSION` to `3` with manual `MIGRATION_2_3` adding `blocked_sites` and `allowed_sites` tables.
 - Added `blocking/AdultSiteList.kt` (bundled offline starter list) and `blocking/WebsiteBlocker.kt` + `WebsiteBlockerTest.kt` (in-memory URL normalization, subdomain matching, zero URL logging).

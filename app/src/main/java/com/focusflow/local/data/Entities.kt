@@ -94,3 +94,25 @@ data class AllowedSite(
     val domain: String,
     val addedAtMs: Long
 )
+
+@Entity(tableName = "schedules")
+data class Schedule(
+    @PrimaryKey
+    val id: String,
+    val title: String,
+    val hourOfDay: Int,
+    val minuteOfHour: Int,
+    val durationMinutes: Int,
+    val isRepeatingDaily: Boolean = true,
+    val isEnabled: Boolean = true,
+    val isStrict: Boolean = false
+)
+
+@Entity(tableName = "daily_goals")
+data class DailyGoal(
+    @PrimaryKey
+    val id: Int = 1,
+    val dailyScreenTimeGoalMinutes: Int = 180,
+    val breakReminderIntervalMinutes: Int = 45,
+    val remindersEnabled: Boolean = false
+)

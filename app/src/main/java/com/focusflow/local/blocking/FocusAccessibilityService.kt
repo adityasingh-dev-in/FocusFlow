@@ -22,6 +22,7 @@ import com.focusflow.local.R
 import com.focusflow.local.core.Constants
 import com.focusflow.local.data.AppRule
 import com.focusflow.local.data.Prefs
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -122,6 +123,13 @@ class FocusAccessibilityService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         val nowMs = System.currentTimeMillis()
         val viewIds = ReelsDetector.collectViewIds(root)
+        val isOnAnyReelsPlayer = (packageName == Constants.PKG_YOUTUBE && viewIds.any { Constants.YOUTUBE_SHORTS_PLAYER_VIEW_IDS.contains(it) }) ||
+            (packageName == Constants.PKG_INSTAGRAM && viewIds.any { Constants.INSTAGRAM_REELS_PLAYER_VIEW_IDS.contains(it) }) ||
+            (packageName == Constants.PKG_SNAPCHAT && viewIds.any { Constants.SNAPCHAT_SPOTLIGHT_PLAYER_VIEW_IDS.contains(it) }) ||
+            (packageName == Constants.PKG_FACEBOOK && viewIds.any { Constants.FACEBOOK_REELS_PLAYER_VIEW_IDS.contains(it) })
+        if (isOnAnyReelsPlayer && (nowMs - lastReelsBackMs) >= Constants.SHORTS_BACK_DEBOUNCE_MS) {
+            app.prefs.incrementReelsCountForDate(LocalDate.now().toString())
+        }
         if (ReelsDetector.shouldNavigateBack(packageName, viewIds, toggles, lastReelsBackMs, nowMs)) {
             lastReelsBackMs = nowMs
             performGlobalAction(GLOBAL_ACTION_BACK)

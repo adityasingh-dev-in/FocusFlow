@@ -175,6 +175,24 @@
     <string name="focus_emergency_exit_cancel">Stay Focused</string>
     <string name="overlay_reason_strict_settings">Settings and installer screens are blocked during Strict Mode. Use Emergency Exit inside FocusFlow if needed.</string>
 
+    <!-- Phase 10 Schedules, Goals & Full Insights -->
+    <string name="notif_channel_schedule_name">Schedule Reminders</string>
+    <string name="notif_channel_schedule_desc">Reminds you when a scheduled focus block starts.</string>
+    <string name="notif_schedule_title">Time to focus: %1$s</string>
+    <string name="notif_schedule_text">Planned block: %1$d min. Open FocusFlow to start.</string>
+    <string name="stats_today_insights_title">Today\'s insights</string>
+    <string name="stats_reels_scrolled_today">Reels/Shorts detected today: %1$d</string>
+    <string name="stats_youtube_minutes_today">YouTube time today: %1$d min</string>
+    <string name="stats_tags_title">Study time by tag (7 days)</string>
+    <string name="stats_tags_empty">Complete a focus session to see time per tag.</string>
+    <string name="stats_tag_row">%1$s: %2$d min</string>
+    <string name="stats_schedules_title">Daily schedules</string>
+    <string name="stats_schedule_add_default">+ Add 09:00 Study (50 min)</string>
+    <string name="stats_schedule_row">%1$s · %2$02d:%3$02d · %4$d min</string>
+    <string name="stats_goals_title">Goals &amp; reminders</string>
+    <string name="stats_goal_screen_time">Screen-time goal: %1$d min/day</string>
+    <string name="stats_goal_break_reminder">Break reminder: every %1$d min</string>
+
     <!-- Phase 7 Stats screen -->
     <string name="stats_screen_title">Stats</string>
     <string name="stats_chart_title">Last 7 days: Study vs. Distracting</string>

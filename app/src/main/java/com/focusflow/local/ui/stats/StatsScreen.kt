@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +47,8 @@ fun StatsScreen(
     onChannelInputChange: (String) -> Unit,
     onAddChannel: () -> Unit,
     onRemoveChannel: (String) -> Unit,
+    onAddQuickSchedule: () -> Unit,
+    onDeleteSchedule: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -82,6 +85,96 @@ fun StatsScreen(
             }
             Spacer(modifier = Modifier.height(12.dp))
             SevenDayBarChart(bars = uiState.bars)
+        }
+
+        FocusCard {
+            Text(
+                text = stringResource(R.string.stats_today_insights_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = FocusFlowColors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.stats_reels_scrolled_today, uiState.reelsScrolledToday),
+                style = MaterialTheme.typography.bodyMedium,
+                color = FocusFlowColors.TextSecondary
+            )
+            Text(
+                text = stringResource(R.string.stats_youtube_minutes_today, uiState.youtubeMinutesToday),
+                style = MaterialTheme.typography.bodyMedium,
+                color = FocusFlowColors.TextSecondary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.stats_tags_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = FocusFlowColors.TextPrimary
+            )
+            if (uiState.tagStats.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.stats_tags_empty),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = FocusFlowColors.TextSecondary
+                )
+            } else {
+                uiState.tagStats.forEach { stat ->
+                    Text(
+                        text = stringResource(R.string.stats_tag_row, stat.tag, stat.minutes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FocusFlowColors.FocusGreen
+                    )
+                }
+            }
+        }
+
+        FocusCard {
+            Text(
+                text = stringResource(R.string.stats_schedules_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = FocusFlowColors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            uiState.schedules.forEach { schedule ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.stats_schedule_row,
+                            schedule.title,
+                            schedule.hourOfDay,
+                            schedule.minuteOfHour,
+                            schedule.durationMinutes
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FocusFlowColors.TextSecondary
+                    )
+                    OutlinedButton(onClick = { onDeleteSchedule(schedule.id) }) {
+                        Text(stringResource(R.string.focus_stop))
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            OutlinedButton(onClick = onAddQuickSchedule) {
+                Text(stringResource(R.string.stats_schedule_add_default))
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.stats_goals_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = FocusFlowColors.TextPrimary
+            )
+            Text(
+                text = stringResource(R.string.stats_goal_screen_time, uiState.dailyScreenTimeGoalMinutes),
+                style = MaterialTheme.typography.labelMedium,
+                color = FocusFlowColors.TextSecondary
+            )
+            Text(
+                text = stringResource(R.string.stats_goal_break_reminder, uiState.breakReminderIntervalMinutes),
+                style = MaterialTheme.typography.labelMedium,
+                color = FocusFlowColors.TextSecondary
+            )
         }
 
         FocusCard {

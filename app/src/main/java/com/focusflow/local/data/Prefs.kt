@@ -146,6 +146,22 @@ class Prefs(context: Context) {
         prefs.edit().putBoolean(KEY_BROWSER_STUDY_MODE, enabled).apply()
     }
 
+    fun getReelsCountForDate(dateIso: String): Int {
+        return if (prefs.getString(KEY_REELS_COUNT_DATE, null) == dateIso) {
+            prefs.getInt(KEY_REELS_COUNT_TODAY, 0)
+        } else {
+            0
+        }
+    }
+
+    fun incrementReelsCountForDate(dateIso: String) {
+        val current = getReelsCountForDate(dateIso)
+        prefs.edit()
+            .putString(KEY_REELS_COUNT_DATE, dateIso)
+            .putInt(KEY_REELS_COUNT_TODAY, current + 1)
+            .apply()
+    }
+
     companion object {
         const val MODE_TIMER = "TIMER"
         const val MODE_STOPWATCH = "STOPWATCH"
@@ -180,5 +196,7 @@ class Prefs(context: Context) {
         private const val KEY_SELECTED_THEME = "selected_theme_id"
         private const val KEY_ADULT_SITE_BLOCKER = "adult_site_blocker_enabled"
         private const val KEY_BROWSER_STUDY_MODE = "browser_study_mode_enabled"
+        private const val KEY_REELS_COUNT_DATE = "reels_count_date"
+        private const val KEY_REELS_COUNT_TODAY = "reels_count_today"
     }
 }

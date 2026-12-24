@@ -24,7 +24,9 @@ import com.focusflow.local.core.Constants
         DailyUsage::class,
         AllowedChannel::class,
         BlockedSite::class,
-        AllowedSite::class
+        AllowedSite::class,
+        Schedule::class,
+        DailyGoal::class
     ],
     version = Constants.DATABASE_VERSION,
     exportSchema = false
@@ -70,6 +72,37 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `schedules` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `hourOfDay` INTEGER NOT NULL,
+                        `minuteOfHour` INTEGER NOT NULL,
+                        `durationMinutes` INTEGER NOT NULL,
+                        `isRepeatingDaily` INTEGER NOT NULL,
+                        `isEnabled` INTEGER NOT NULL,
+                        `isStrict` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `daily_goals` (
+                        `id` INTEGER NOT NULL,
+                        `dailyScreenTimeGoalMinutes` INTEGER NOT NULL,
+                        `breakReminderIntervalMinutes` INTEGER NOT NULL,
+                        `remindersEnabled` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -88,7 +121,7 @@ abstract class AppDatabase : RoomDatabase() {
                         AppDatabase::class.java,
                         Constants.DATABASE_NAME
                     )
-                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                         .build()
                     instance = created
                     created

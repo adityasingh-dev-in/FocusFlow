@@ -104,7 +104,12 @@ private fun FocusFlowNavigationHost() {
         factory = YouTubeViewModel.Factory(repository = app.youTubeRepository)
     )
     val statsViewModel: StatsViewModel = viewModel(
-        factory = StatsViewModel.Factory(dao = app.database.appDao(), prefs = app.prefs)
+        factory = StatsViewModel.Factory(
+            dao = app.database.appDao(),
+            prefs = app.prefs,
+            usageMonitor = app.usageMonitor,
+            scheduleManager = app.scheduleManager
+        )
     )
 
     val focusUiState by focusViewModel.uiState.collectAsState()
@@ -118,6 +123,7 @@ private fun FocusFlowNavigationHost() {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 limitsViewModel.refresh()
+                statsViewModel.refreshTodayCounters()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -235,6 +241,8 @@ private fun FocusFlowNavigationHost() {
                 onChannelInputChange = statsViewModel::updateChannelInput,
                 onAddChannel = statsViewModel::addAllowedChannel,
                 onRemoveChannel = statsViewModel::removeAllowedChannel,
+                onAddQuickSchedule = statsViewModel::addQuickMorningSchedule,
+                onDeleteSchedule = statsViewModel::deleteSchedule,
                 modifier = contentModifier
             )
             else -> FocusScreen(

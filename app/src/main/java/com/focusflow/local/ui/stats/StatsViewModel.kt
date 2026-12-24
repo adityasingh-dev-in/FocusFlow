@@ -15,11 +15,15 @@ import com.focusflow.local.data.AppDao
 import com.focusflow.local.data.DailyUsage
 import com.focusflow.local.data.FocusSession
 import com.focusflow.local.data.Prefs
+import com.focusflow.local.data.Schedule
+import com.focusflow.local.focus.ScheduleManager
+import com.focusflow.local.usage.UsageMonitor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Locale
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +34,9 @@ import kotlinx.coroutines.launch
 
 class StatsViewModel(
     private val dao: AppDao,
-    private val prefs: Prefs
+    private val prefs: Prefs,
+    private val usageMonitor: UsageMonitor,
+    private val scheduleManager: ScheduleManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(loadInitialToggles())
@@ -39,6 +45,63 @@ class StatsViewModel(
     init {
         observeStats()
         observeAllowedChannels()
+        observeSchedulesAndGoals()
+        refreshTodayCounters()
+    }
+
+    fun refreshTodayCounters() {
+        val todayIso = LocalDate.now().toString()
+        val reelsToday = prefs.getReelsCountForDate(todayIso)
+        viewModelScope.launch(Dispatchers.IO) {
+            val ytMinutes = usageMonitor.queryTodayUsedMinutes()[Constants.PKG_YOUTUBE] ?: 0
+            _uiState.update {
+                it.copy(reelsScrolledToday = reelsToday, youtubeMinutesToday = ytMinutes)
+            }
+        }
+    }
+
+    fun addQuickMorningSchedule() {
+        val schedule = Schedule(
+            id = UUID.randomUUID().toString(),
+            title = Constants.DEFAULT_SESSION_TAG,
+            hourOfDay = 9,
+            minuteOfHour = 0,
+            durationMinutes = Constants.FOCUS_PRESET_MEDIUM_MINUTES,
+            isRepeatingDaily = true,
+            isEnabled = true,
+            isStrict = false
+        )
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.upsertSchedule(schedule)
+            scheduleManager.scheduleReminder(schedule)
+        }
+    }
+
+    fun deleteSchedule(scheduleId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            scheduleManager.cancelReminder(scheduleId)
+            dao.deleteSchedule(scheduleId)
+        }
+    }
+
+    private fun observeSchedulesAndGoals() {
+        viewModelScope.launch {
+            dao.observeSchedules().collect { list ->
+                _uiState.update { it.copy(schedules = list) }
+            }
+        }
+        viewModelScope.launch {
+            dao.observeDailyGoal().collect { goal ->
+                if (goal != null) {
+                    _uiState.update {
+                        it.copy(
+                            dailyScreenTimeGoalMinutes = goal.dailyScreenTimeGoalMinutes,
+                            breakReminderIntervalMinutes = goal.breakReminderIntervalMinutes
+                        )
+                    }
+                }
+            }
+        }
     }
 
     fun toggleReelsSetting(prefKey: String) {
@@ -105,11 +168,19 @@ class StatsViewModel(
                 dao.observeAppRules()
             ) { sessions, usageRows, rules ->
                 val distractingPackages = rules.filter { it.isDistracting }.map { it.packageName }.toSet()
-                buildSevenDayBars(sessions, usageRows, distractingPackages, today, zone)
-            }.collect { bars ->
+                val bars = buildSevenDayBars(sessions, usageRows, distractingPackages, today, zone)
+                val cutoffMs = fromDate.atStartOfDay(zone).toInstant().toEpochMilli()
+                val tags = sessions
+                    .filter { it.endedAtMs >= cutoffMs }
+                    .groupBy { it.tag.ifBlank { Constants.DEFAULT_SESSION_TAG } }
+                    .map { (tag, list) -> TagStat(tag = tag, minutes = list.sumOf { it.actualMinutes }) }
+                    .sortedByDescending { it.minutes }
+                Pair(bars, tags)
+            }.collect { (bars, tags) ->
                 _uiState.update { state ->
                     state.copy(
                         bars = bars,
+                        tagStats = tags,
                         totalStudyMinutes = bars.sumOf { it.studyMinutes },
                         totalDistractingMinutes = bars.sumOf { it.distractingMinutes }
                     )
@@ -161,11 +232,13 @@ class StatsViewModel(
 
     class Factory(
         private val dao: AppDao,
-        private val prefs: Prefs
+        private val prefs: Prefs,
+        private val usageMonitor: UsageMonitor,
+        private val scheduleManager: ScheduleManager
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return StatsViewModel(dao, prefs) as T
+            return StatsViewModel(dao, prefs, usageMonitor, scheduleManager) as T
         }
     }
 }

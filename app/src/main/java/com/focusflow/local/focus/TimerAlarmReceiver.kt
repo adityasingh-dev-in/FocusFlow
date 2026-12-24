@@ -27,7 +27,20 @@ class TimerAlarmReceiver : BroadcastReceiver() {
             try {
                 when (action) {
                     Constants.ACTION_TIMER_FINISHED -> app.timerManager.completeIfExpired()
-                    Intent.ACTION_BOOT_COMPLETED -> app.timerManager.recoverAfterReboot()
+                    Constants.ACTION_SCHEDULE_REMINDER -> {
+                        val title = intent.getStringExtra(Constants.EXTRA_SCHEDULE_TITLE)
+                            ?: Constants.DEFAULT_SESSION_TAG
+                        val minutes = intent.getIntExtra(
+                            Constants.EXTRA_SCHEDULE_MINUTES,
+                            Constants.FOCUS_PRESET_SHORT_MINUTES
+                        )
+                        app.scheduleManager.showReminderNotification(title, minutes)
+                        app.scheduleManager.rescheduleAllEnabled()
+                    }
+                    Intent.ACTION_BOOT_COMPLETED -> {
+                        app.timerManager.recoverAfterReboot()
+                        app.scheduleManager.rescheduleAllEnabled()
+                    }
                 }
             } catch (exception: IllegalStateException) {
                 Log.e(TAG, "Failed handling broadcast action=$action", exception)

@@ -10,6 +10,7 @@ import android.app.Application
 import com.focusflow.local.core.PermissionChecker
 import com.focusflow.local.data.AppDatabase
 import com.focusflow.local.data.Prefs
+import com.focusflow.local.focus.ScheduleManager
 import com.focusflow.local.focus.TimerManager
 import com.focusflow.local.focus.TimerNotifications
 import com.focusflow.local.usage.InstalledAppsLoader
@@ -28,6 +29,9 @@ class FocusFlowApp : Application() {
         private set
 
     lateinit var timerManager: TimerManager
+        private set
+
+    lateinit var scheduleManager: ScheduleManager
         private set
 
     lateinit var permissionChecker: PermissionChecker
@@ -51,6 +55,11 @@ class FocusFlowApp : Application() {
         timerManager = TimerManager(
             context = this,
             prefs = prefs,
+            dao = database.appDao(),
+            notifications = timerNotifications
+        )
+        scheduleManager = ScheduleManager(
+            context = this,
             dao = database.appDao(),
             notifications = timerNotifications
         )

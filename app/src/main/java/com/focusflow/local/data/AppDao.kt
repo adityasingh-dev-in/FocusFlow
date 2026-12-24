@@ -103,4 +103,24 @@ interface AppDao {
 
     @Query("SELECT * FROM allowed_sites ORDER BY domain ASC")
     fun observeAllowedSites(): Flow<List<AllowedSite>>
+
+    // --- Schedules & daily goals (Phase 10) ---
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSchedule(schedule: Schedule)
+
+    @Query("DELETE FROM schedules WHERE id = :scheduleId")
+    suspend fun deleteSchedule(scheduleId: String)
+
+    @Query("SELECT * FROM schedules ORDER BY hourOfDay ASC, minuteOfHour ASC")
+    fun observeSchedules(): Flow<List<Schedule>>
+
+    @Query("SELECT * FROM schedules WHERE isEnabled = 1")
+    suspend fun getEnabledSchedules(): List<Schedule>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDailyGoal(goal: DailyGoal)
+
+    @Query("SELECT * FROM daily_goals WHERE id = 1")
+    fun observeDailyGoal(): Flow<DailyGoal?>
 }
