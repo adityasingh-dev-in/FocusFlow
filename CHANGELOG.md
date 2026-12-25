@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fix — YouTube Study Mode channel detection on modern YouTube
+- Upgraded `ChannelFilter.kt` to fall back to YouTube watch-page accessibility labels (`Subscribe to ...`, `Unsubscribe from ...`, `Go to channel ...`) when newer YouTube Litho layouts omit `channel_name` / `owner_text` view IDs. Still only compares in memory and never logs/stores screen text (Rule 11).
+- Added unit tests in `ChannelFilterTest.kt`.
+
 ### UI Polish — Unified Blocking tab & organized button layouts
 - Replaced the separate YouTube bottom tab with a unified **Blocking** tab (`ui/blocking/BlockingScreen.kt`) containing YouTube blocking/Study Mode, Instagram/Snapchat/Facebook Reels blockers, Whitelist mode, Website & Adult-site blocker, and a link to the offline Study Playlists Player (with Back to Blocking button).
 - Cleaned up `LimitsScreen.kt` (now purely permissions + app daily limits) and `StatsScreen.kt` (now purely 7-day chart, insights, schedules, and goals).

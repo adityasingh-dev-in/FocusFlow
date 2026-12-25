@@ -6,6 +6,7 @@
  */
 package com.focusflow.local.blocking
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,5 +31,22 @@ class ChannelFilterTest {
     @Test
     fun blocksUnlistedChannelWhenAllowedListExists() {
         assertFalse(ChannelFilter.isChannelAllowed("Random Vlogs", setOf("MIT OpenCourseWare")))
+    }
+
+    @Test
+    fun extractsChannelNameFromYouTubeAccessibilityLabels() {
+        assertEquals(
+            "MIT OpenCourseWare",
+            ChannelFilter.extractChannelFromContentDescription("Subscribe to MIT OpenCourseWare.")
+        )
+        assertEquals(
+            "3Blue1Brown",
+            ChannelFilter.extractChannelFromContentDescription("Unsubscribe from 3Blue1Brown")
+        )
+        assertEquals(
+            "Veritasium",
+            ChannelFilter.extractChannelFromContentDescription("Go to channel Veritasium, 16M subscribers")
+        )
+        assertEquals(null, ChannelFilter.extractChannelFromContentDescription("Home"))
     }
 }

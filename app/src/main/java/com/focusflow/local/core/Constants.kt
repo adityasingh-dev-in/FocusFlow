@@ -97,7 +97,13 @@ object Constants {
     )
     val YOUTUBE_CHANNEL_NAME_VIEW_IDS = setOf(
         "com.google.android.youtube:id/channel_name",
-        "com.google.android.youtube:id/owner_text"
+        "com.google.android.youtube:id/owner_text",
+        "com.google.android.youtube:id/video_owner_name"
+    )
+    val YOUTUBE_WATCH_PLAYER_VIEW_IDS = setOf(
+        "com.google.android.youtube:id/watch_player",
+        "com.google.android.youtube:id/player_view",
+        "com.google.android.youtube:id/player_overlays"
     )
 
     // Supported browsers and their address-bar view IDs (Phase 9)
