@@ -48,6 +48,7 @@ fun YouTubeScreen(
     onClosePlayer: () -> Unit,
     onProgressUpdate: (StudyVideo, Int) -> Unit,
     onMarkWatched: (StudyVideo) -> Unit,
+    onBackToBlocking: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val activeVideo = uiState.playingVideo
@@ -68,6 +69,12 @@ fun YouTubeScreen(
             .padding(FocusFlowDimensions.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(FocusFlowDimensions.SectionSpacing)
     ) {
+        item {
+            OutlinedButton(onClick = onBackToBlocking) {
+                Text(stringResource(R.string.blocking_back_to_blocking))
+            }
+        }
+
         item {
             Text(
                 text = stringResource(R.string.youtube_screen_title),

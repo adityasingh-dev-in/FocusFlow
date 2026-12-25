@@ -18,8 +18,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.HourglassTop
-import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -43,6 +43,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.focusflow.local.core.Constants
+import com.focusflow.local.ui.blocking.BlockingScreen
 import com.focusflow.local.ui.focus.FocusScreen
 import com.focusflow.local.ui.focus.FocusViewModel
 import com.focusflow.local.ui.limits.LimitsScreen
@@ -72,7 +73,7 @@ private data class NavTab(
 
 private val mainTabs = listOf(
     NavTab(Constants.ROUTE_FOCUS, R.string.tab_focus, Icons.Outlined.Timer),
-    NavTab(Constants.ROUTE_YOUTUBE, R.string.tab_youtube, Icons.Outlined.PlayCircle),
+    NavTab(Constants.ROUTE_BLOCKING, R.string.tab_blocking, Icons.Outlined.Block),
     NavTab(Constants.ROUTE_LIMITS, R.string.tab_limits, Icons.Outlined.HourglassTop),
     NavTab(Constants.ROUTE_STATS, R.string.tab_stats, Icons.Outlined.BarChart)
 )
@@ -151,7 +152,8 @@ private fun FocusFlowNavigationHost() {
                     mainTabs.forEach { tab ->
                         val label = stringResource(tab.labelResId)
                         NavigationBarItem(
-                            selected = selectedRoute == tab.route,
+                            selected = selectedRoute == tab.route ||
+                                (tab.route == Constants.ROUTE_BLOCKING && selectedRoute == Constants.ROUTE_YOUTUBE),
                             onClick = { selectedRoute = tab.route },
                             icon = { Icon(imageVector = tab.icon, contentDescription = label) },
                             label = { Text(text = label) },
@@ -197,6 +199,26 @@ private fun FocusFlowNavigationHost() {
                 onDismissEmergencyExit = focusViewModel::dismissEmergencyExitDialog,
                 modifier = contentModifier
             )
+            Constants.ROUTE_BLOCKING -> BlockingScreen(
+                statsUiState = statsUiState,
+                limitsUiState = limitsUiState,
+                onToggleReels = statsViewModel::toggleReelsSetting,
+                onToggleYouTubeStudyMode = statsViewModel::toggleYouTubeStudyMode,
+                onChannelInputChange = statsViewModel::updateChannelInput,
+                onAddChannel = statsViewModel::addAllowedChannel,
+                onRemoveChannel = statsViewModel::removeAllowedChannel,
+                onOpenStudyPlayer = { selectedRoute = Constants.ROUTE_YOUTUBE },
+                onToggleWhitelistMode = limitsViewModel::toggleWhitelistMode,
+                onToggleAdultBlocker = limitsViewModel::toggleAdultSiteBlocker,
+                onToggleBrowserStudyMode = limitsViewModel::toggleBrowserStudyMode,
+                onBlockedSiteInputChange = limitsViewModel::updateBlockedSiteInput,
+                onAllowedSiteInputChange = limitsViewModel::updateAllowedSiteInput,
+                onAddBlockedSite = limitsViewModel::addBlockedSite,
+                onRemoveBlockedSite = limitsViewModel::removeBlockedSite,
+                onAddAllowedSite = limitsViewModel::addAllowedSite,
+                onRemoveAllowedSite = limitsViewModel::removeAllowedSite,
+                modifier = contentModifier
+            )
             Constants.ROUTE_YOUTUBE -> YouTubeScreen(
                 uiState = youTubeUiState,
                 onInputChange = youTubeViewModel::updateInput,
@@ -207,20 +229,12 @@ private fun FocusFlowNavigationHost() {
                 onClosePlayer = youTubeViewModel::closePlayer,
                 onProgressUpdate = youTubeViewModel::saveVideoProgress,
                 onMarkWatched = youTubeViewModel::markVideoWatched,
+                onBackToBlocking = { selectedRoute = Constants.ROUTE_BLOCKING },
                 modifier = contentModifier
             )
             Constants.ROUTE_LIMITS -> LimitsScreen(
                 uiState = limitsUiState,
                 onSearchQueryChange = limitsViewModel::updateSearchQuery,
-                onToggleWhitelistMode = limitsViewModel::toggleWhitelistMode,
-                onToggleAdultBlocker = limitsViewModel::toggleAdultSiteBlocker,
-                onToggleBrowserStudyMode = limitsViewModel::toggleBrowserStudyMode,
-                onBlockedSiteInputChange = limitsViewModel::updateBlockedSiteInput,
-                onAllowedSiteInputChange = limitsViewModel::updateAllowedSiteInput,
-                onAddBlockedSite = limitsViewModel::addBlockedSite,
-                onRemoveBlockedSite = limitsViewModel::removeBlockedSite,
-                onAddAllowedSite = limitsViewModel::addAllowedSite,
-                onRemoveAllowedSite = limitsViewModel::removeAllowedSite,
                 onUsageAccessClick = limitsViewModel::onUsageAccessClick,
                 onAccessibilityClick = limitsViewModel::onAccessibilityClick,
                 onNotificationsClick = limitsViewModel::onNotificationsClick,
@@ -238,11 +252,6 @@ private fun FocusFlowNavigationHost() {
             )
             Constants.ROUTE_STATS -> StatsScreen(
                 uiState = statsUiState,
-                onToggleReels = statsViewModel::toggleReelsSetting,
-                onToggleYouTubeStudyMode = statsViewModel::toggleYouTubeStudyMode,
-                onChannelInputChange = statsViewModel::updateChannelInput,
-                onAddChannel = statsViewModel::addAllowedChannel,
-                onRemoveChannel = statsViewModel::removeAllowedChannel,
                 onAddQuickSchedule = statsViewModel::addQuickMorningSchedule,
                 onDeleteSchedule = statsViewModel::deleteSchedule,
                 onEditGoalsClick = statsViewModel::openGoalDialog,

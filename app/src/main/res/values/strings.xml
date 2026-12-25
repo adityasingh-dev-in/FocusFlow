@@ -10,9 +10,17 @@
 
     <!-- Bottom navigation tabs -->
     <string name="tab_focus">Focus</string>
+    <string name="tab_blocking">Blocking</string>
     <string name="tab_youtube">YouTube</string>
     <string name="tab_limits">Limits</string>
     <string name="tab_stats">Stats</string>
+
+    <!-- Blocking tab -->
+    <string name="blocking_screen_title">Blocking</string>
+    <string name="blocking_youtube_section_title">YouTube blocking</string>
+    <string name="blocking_open_study_player">Open Study Playlists Player</string>
+    <string name="blocking_reels_section_title">Instagram, Snapchat &amp; Facebook</string>
+    <string name="blocking_back_to_blocking">Back to Blocking</string>
 
     <!-- Phase 2 Focus screen -->
     <string name="focus_screen_title">Focus</string>

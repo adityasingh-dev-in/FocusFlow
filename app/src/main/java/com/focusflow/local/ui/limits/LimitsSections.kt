@@ -258,17 +258,36 @@ fun AppLimitRowCard(
                 color = FocusFlowColors.FocusGreen
             )
         } else {
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 FilterChip(
                     selected = item.blockInFocus,
                     onClick = onToggleBlockInFocus,
-                    label = { Text(stringResource(R.string.limits_block_in_focus)) }
+                    modifier = Modifier.weight(1f),
+                    label = {
+                        Text(
+                            text = stringResource(R.string.limits_block_in_focus),
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            maxLines = 1
+                        )
+                    }
                 )
                 FilterChip(
                     selected = item.isDistracting,
                     onClick = onToggleDistracting,
-                    label = { Text(stringResource(R.string.limits_distracting)) }
+                    modifier = Modifier.weight(1f),
+                    label = {
+                        Text(
+                            text = stringResource(R.string.limits_distracting),
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            maxLines = 1
+                        )
+                    }
                 )
             }
         }

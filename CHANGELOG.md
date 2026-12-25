@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### UI Polish — Unified Blocking tab & organized button layouts
+- Replaced the separate YouTube bottom tab with a unified **Blocking** tab (`ui/blocking/BlockingScreen.kt`) containing YouTube blocking/Study Mode, Instagram/Snapchat/Facebook Reels blockers, Whitelist mode, Website & Adult-site blocker, and a link to the offline Study Playlists Player (with Back to Blocking button).
+- Cleaned up `LimitsScreen.kt` (now purely permissions + app daily limits) and `StatsScreen.kt` (now purely 7-day chart, insights, schedules, and goals).
+- Organized `FocusSections.kt`, `LimitsSections.kt`, and `BlockingScreen.kt` with equal-width button rows, 2-column chip grids, and clear high-contrast active states.
+
 ### Fix — Disappearing block overlay on real devices
 - Fixed `FocusAccessibilityService.kt` so `TYPE_WINDOW_CONTENT_CHANGED`, System UI, keyboard (IME), and our own `BlockOverlay` window events no longer dismiss an active block overlay over a blocked app.
 

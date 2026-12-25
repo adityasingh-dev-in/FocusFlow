@@ -18,6 +18,7 @@ object Constants {
 
     // Bottom navigation tab routes
     const val ROUTE_FOCUS = "focus"
+    const val ROUTE_BLOCKING = "blocking"
     const val ROUTE_YOUTUBE = "youtube"
     const val ROUTE_LIMITS = "limits"
     const val ROUTE_STATS = "stats"

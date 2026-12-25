@@ -1,30 +1,24 @@
 /*
  * File: app/src/main/java/com/focusflow/local/ui/limits/LimitsScreen.kt
- * Purpose: Draws the App Limits tab by composing permission, whitelist, website, and app-row sections.
+ * Purpose: Draws permissions and the installed apps daily-limit list (blocking rules live in Blocking tab).
  * Called by: MainActivity when the Limits tab is selected.
  * What can break it: Calling PackageManager or UsageStatsManager directly here violates Rule 8.
  */
 package com.focusflow.local.ui.limits
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.focusflow.local.R
-import com.focusflow.local.ui.components.FocusCard
 import com.focusflow.local.ui.theme.FocusFlowColors
 import com.focusflow.local.ui.theme.FocusFlowDimensions
 
@@ -32,15 +26,6 @@ import com.focusflow.local.ui.theme.FocusFlowDimensions
 fun LimitsScreen(
     uiState: LimitsUiState,
     onSearchQueryChange: (String) -> Unit,
-    onToggleWhitelistMode: () -> Unit,
-    onToggleAdultBlocker: () -> Unit,
-    onToggleBrowserStudyMode: () -> Unit,
-    onBlockedSiteInputChange: (String) -> Unit,
-    onAllowedSiteInputChange: (String) -> Unit,
-    onAddBlockedSite: () -> Unit,
-    onRemoveBlockedSite: (String) -> Unit,
-    onAddAllowedSite: () -> Unit,
-    onRemoveAllowedSite: (String) -> Unit,
     onUsageAccessClick: () -> Unit,
     onAccessibilityClick: () -> Unit,
     onNotificationsClick: () -> Unit,
@@ -98,55 +83,6 @@ fun LimitsScreen(
                     color = FocusFlowColors.StrictRed
                 )
             }
-        }
-
-        item {
-            FocusCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                        Text(
-                            text = stringResource(R.string.limits_whitelist_mode_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = FocusFlowColors.TextPrimary
-                        )
-                        Text(
-                            text = stringResource(R.string.limits_whitelist_mode_desc),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = FocusFlowColors.TextSecondary
-                        )
-                    }
-                    FilterChip(
-                        selected = uiState.whitelistModeEnabled,
-                        onClick = onToggleWhitelistMode,
-                        label = {
-                            Text(
-                                stringResource(
-                                    if (uiState.whitelistModeEnabled) R.string.limits_whitelist_on
-                                    else R.string.limits_whitelist_off
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-        }
-
-        item {
-            WebsiteBlockerCard(
-                uiState = uiState,
-                onToggleAdultBlocker = onToggleAdultBlocker,
-                onToggleBrowserStudyMode = onToggleBrowserStudyMode,
-                onBlockedSiteInputChange = onBlockedSiteInputChange,
-                onAllowedSiteInputChange = onAllowedSiteInputChange,
-                onAddBlockedSite = onAddBlockedSite,
-                onRemoveBlockedSite = onRemoveBlockedSite,
-                onAddAllowedSite = onAddAllowedSite,
-                onRemoveAllowedSite = onRemoveAllowedSite
-            )
         }
 
         item {
