@@ -1,8 +1,8 @@
 /*
  * File: app/src/main/java/com/focusflow/local/blocking/StrictModeHelper.kt
- * Purpose: Resolves Settings and Package Installer packages dynamically and validates exit text.
+ * Purpose: Resolves Settings and Package Installer packages dynamically (with safe fallbacks) and validates exit text.
  * Called by: FocusAccessibilityService, FocusViewModel, and unit tests.
- * What can break it: Hardcoding only Google's package names misses OEM installers; this resolves them via intents.
+ * What can break it: Package visibility on Android 11+ can hide intent targets; fallback names cover AOSP/OEM builds.
  */
 package com.focusflow.local.blocking
 
@@ -16,17 +16,27 @@ import com.focusflow.local.core.Constants
 
 object StrictModeHelper {
 
+    private val knownStrictFallbackPackages = setOf(
+        "com.android.settings",
+        "com.google.android.packageinstaller",
+        "com.android.packageinstaller",
+        "com.samsung.android.packageinstaller",
+        "com.miui.packageinstaller",
+        "com.coloros.packageinstaller"
+    )
+
     fun isEmergencySentenceMatching(input: String): Boolean {
         return input.trim().equals(Constants.STRICT_EXIT_SENTENCE, ignoreCase = true)
     }
 
     /**
      * Resolves the device's Settings app and Package Installer dynamically so OEM skins
-     * (Samsung, Xiaomi, OnePlus, etc.) are covered without hardcoding only Google packages.
+     * (Samsung, Xiaomi, OnePlus, etc.) are covered, with standard fallbacks when Android 11+
+     * package visibility returns null.
      */
     fun resolveStrictBlockedSystemPackages(context: Context): Set<String> {
         val packageManager = context.packageManager
-        val result = mutableSetOf<String>()
+        val result = knownStrictFallbackPackages.toMutableSet()
 
         resolvePackage(packageManager, Intent(Settings.ACTION_SETTINGS))?.let { result.add(it) }
         resolvePackage(
