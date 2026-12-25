@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fix — Disappearing block overlay on real devices
+- Fixed `FocusAccessibilityService.kt` so `TYPE_WINDOW_CONTENT_CHANGED`, System UI, keyboard (IME), and our own `BlockOverlay` window events no longer dismiss an active block overlay over a blocked app.
+
 ### Polish — DailyGoal editor & FocusViewModel split
 - Added `ui/stats/DailyGoalDialog.kt` and wired daily screen-time goal (15–1440 min) and break reminder interval (10–240 min) editing into `StatsUiState`, `StatsViewModel`, `StatsScreen`, and `MainActivity`.
 - Extracted `ui/focus/EmergencyExitController.kt` from `FocusViewModel.kt`.

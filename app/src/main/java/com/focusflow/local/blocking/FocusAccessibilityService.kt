@@ -93,14 +93,46 @@ class FocusAccessibilityService : AccessibilityService() {
         }
         // Only inspect the package name; never read, log, or store arbitrary screen text (Rule 11).
         val packageName = event.packageName?.toString() ?: return
-        checkReelsAndChannelFilters(packageName)
-        checkBrowserWebsiteRules(packageName)
-        if (packageName == currentPackageName && event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+
+        // Only evaluate foreground app switches on TYPE_WINDOW_STATE_CHANGED.
+        // TYPE_WINDOW_CONTENT_CHANGED fires constantly from status bar, overlays, and keyboards;
+        // letting it change currentPackageName would immediately dismiss our block overlay.
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            if (packageName == currentPackageName) {
+                checkReelsAndChannelFilters(packageName)
+                checkBrowserWebsiteRules(packageName)
+            }
             return
         }
+
+        // Ignore transient system UI (status bar, volume HUD, nav pill) and keyboard windows
+        // so they never dismiss an active block overlay over a blocked app.
+        if (packageName == Constants.SYSTEM_UI_PACKAGE_NAME || isDefaultKeyboardPackage(packageName)) {
+            return
+        }
+
+        // Our own TYPE_ACCESSIBILITY_OVERLAY emits window events with our package name
+        // (e.g. LinearLayout). Only dismiss when the user genuinely returns to MainActivity.
+        if (packageName == this.packageName) {
+            val className = event.className?.toString() ?: ""
+            if (!className.contains("MainActivity")) {
+                return
+            }
+        }
+
         currentPackageName = packageName
         evaluatePackage(packageName)
+        checkReelsAndChannelFilters(packageName)
+        checkBrowserWebsiteRules(packageName)
         ensureRecheckScheduled()
+    }
+
+    private fun isDefaultKeyboardPackage(pkg: String): Boolean {
+        val defaultIme = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.DEFAULT_INPUT_METHOD
+        ) ?: return false
+        return defaultIme.substringBefore('/') == pkg
     }
 
     private fun checkReelsAndChannelFilters(packageName: String) {
