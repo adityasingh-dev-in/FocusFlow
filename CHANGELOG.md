@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Polish — DailyGoal editor & FocusViewModel split
+- Added `ui/stats/DailyGoalDialog.kt` and wired daily screen-time goal (15–1440 min) and break reminder interval (10–240 min) editing into `StatsUiState`, `StatsViewModel`, `StatsScreen`, and `MainActivity`.
+- Extracted `ui/focus/EmergencyExitController.kt` from `FocusViewModel.kt`.
+
 ### Audit cleanup — dynamic theme colors & file splits
 - Updated `FocusCard.kt` and `MainActivity.kt` to read `MaterialTheme.colorScheme.background`, `surface`, `primary`, `outline`, and `onSurfaceVariant` so Forest, Ocean, and Ember themes switch full backgrounds cleanly.
 - Split `LimitsScreen.kt` into `LimitsSections.kt` + `LimitsScreen.kt` (under 300 lines each).

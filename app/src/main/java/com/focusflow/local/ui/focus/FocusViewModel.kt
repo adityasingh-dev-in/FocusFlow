@@ -11,7 +11,6 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.focusflow.local.blocking.StrictModeHelper
 import com.focusflow.local.core.Constants
 import com.focusflow.local.data.ActiveTimerState
 import com.focusflow.local.data.AppDao
@@ -46,7 +45,7 @@ class FocusViewModel(
     val uiState: StateFlow<FocusUiState> = _uiState.asStateFlow()
 
     private var tickJob: Job? = null
-    private var emergencyCountdownJob: Job? = null
+    private val emergencyExit = EmergencyExitController(viewModelScope, _uiState)
 
     init {
         observeSessions()
@@ -229,71 +228,22 @@ class FocusViewModel(
         }
     }
 
-    fun openEmergencyExitDialog() {
-        emergencyCountdownJob?.cancel()
-        _uiState.update {
-            it.copy(
-                showEmergencyExitDialog = true,
-                emergencyExitInput = "",
-                emergencyExitSentenceMatched = false,
-                emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS
-            )
-        }
-    }
+    fun openEmergencyExitDialog() = emergencyExit.open()
 
-    fun dismissEmergencyExitDialog() {
-        emergencyCountdownJob?.cancel()
-        _uiState.update {
-            it.copy(
-                showEmergencyExitDialog = false,
-                emergencyExitInput = "",
-                emergencyExitSentenceMatched = false,
-                emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS
-            )
-        }
-    }
+    fun dismissEmergencyExitDialog() = emergencyExit.dismiss()
 
-    fun updateEmergencyExitInput(input: String) {
-        val matched = StrictModeHelper.isEmergencySentenceMatching(input)
-        val wasMatched = _uiState.value.emergencyExitSentenceMatched
-        _uiState.update { it.copy(emergencyExitInput = input, emergencyExitSentenceMatched = matched) }
-
-        if (matched && !wasMatched) {
-            startEmergencyCountdown()
-        } else if (!matched && wasMatched) {
-            emergencyCountdownJob?.cancel()
-            _uiState.update {
-                it.copy(emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS)
-            }
-        }
-    }
+    fun updateEmergencyExitInput(input: String) = emergencyExit.updateInput(input)
 
     fun confirmEmergencyExit() {
-        val state = _uiState.value
-        if (!state.emergencyExitSentenceMatched || state.emergencyExitRemainingSeconds > 0) {
+        if (!emergencyExit.canConfirmExit()) {
             return
         }
-        emergencyCountdownJob?.cancel()
+        emergencyExit.cancelCountdown()
         tickJob?.cancel()
         viewModelScope.launch {
             timerManager.emergencyExitStrictSession()
-            dismissEmergencyExitDialog()
+            emergencyExit.dismiss()
             resetToIdle()
-        }
-    }
-
-    private fun startEmergencyCountdown() {
-        emergencyCountdownJob?.cancel()
-        _uiState.update {
-            it.copy(emergencyExitRemainingSeconds = Constants.STRICT_EMERGENCY_WAIT_SECONDS)
-        }
-        emergencyCountdownJob = viewModelScope.launch {
-            var remaining = Constants.STRICT_EMERGENCY_WAIT_SECONDS
-            while (remaining > 0) {
-                delay(Constants.MILLIS_PER_SECOND)
-                remaining -= 1
-                _uiState.update { it.copy(emergencyExitRemainingSeconds = remaining) }
-            }
         }
     }
 

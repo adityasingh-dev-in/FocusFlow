@@ -49,6 +49,11 @@ fun StatsScreen(
     onRemoveChannel: (String) -> Unit,
     onAddQuickSchedule: () -> Unit,
     onDeleteSchedule: (String) -> Unit,
+    onEditGoalsClick: () -> Unit,
+    onGoalScreenTimeChange: (String) -> Unit,
+    onGoalBreakReminderChange: (String) -> Unit,
+    onSaveGoals: () -> Unit,
+    onDismissGoals: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -175,6 +180,10 @@ fun StatsScreen(
                 style = MaterialTheme.typography.labelMedium,
                 color = FocusFlowColors.TextSecondary
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            OutlinedButton(onClick = onEditGoalsClick) {
+                Text(stringResource(R.string.stats_goal_edit_btn))
+            }
         }
 
         FocusCard {
@@ -243,6 +252,18 @@ fun StatsScreen(
             text = stringResource(R.string.stats_privacy_note),
             style = MaterialTheme.typography.labelMedium,
             color = FocusFlowColors.FocusGreen
+        )
+    }
+
+    if (uiState.showGoalDialog) {
+        DailyGoalDialog(
+            screenTimeGoalText = uiState.editingScreenTimeGoalText,
+            breakReminderText = uiState.editingBreakReminderText,
+            isError = uiState.editingGoalError,
+            onScreenTimeGoalChange = onGoalScreenTimeChange,
+            onBreakReminderChange = onGoalBreakReminderChange,
+            onSave = onSaveGoals,
+            onDismiss = onDismissGoals
         )
     }
 }

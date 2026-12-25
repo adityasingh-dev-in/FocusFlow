@@ -197,6 +197,11 @@
     <string name="stats_goals_title">Goals &amp; reminders</string>
     <string name="stats_goal_screen_time">Screen-time goal: %1$d min/day</string>
     <string name="stats_goal_break_reminder">Break reminder: every %1$d min</string>
+    <string name="stats_goal_edit_btn">Edit goals</string>
+    <string name="stats_goal_dialog_title">Edit daily goals</string>
+    <string name="stats_goal_dialog_screen_time_label">Daily screen-time goal (15–1440 min)</string>
+    <string name="stats_goal_dialog_break_label">Break reminder interval (10–240 min)</string>
+    <string name="stats_goal_dialog_error">Enter valid minute ranges (15–1440 and 10–240).</string>
 
     <!-- Phase 7 Stats screen -->
     <string name="stats_screen_title">Stats</string>

@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.focusflow.local.core.Constants
 import com.focusflow.local.data.AllowedChannel
 import com.focusflow.local.data.AppDao
+import com.focusflow.local.data.DailyGoal
 import com.focusflow.local.data.DailyUsage
 import com.focusflow.local.data.FocusSession
 import com.focusflow.local.data.Prefs
@@ -82,6 +83,57 @@ class StatsViewModel(
             scheduleManager.cancelReminder(scheduleId)
             dao.deleteSchedule(scheduleId)
         }
+    }
+
+    fun openGoalDialog() {
+        val current = _uiState.value
+        _uiState.update {
+            it.copy(
+                showGoalDialog = true,
+                editingScreenTimeGoalText = current.dailyScreenTimeGoalMinutes.toString(),
+                editingBreakReminderText = current.breakReminderIntervalMinutes.toString(),
+                editingGoalError = false
+            )
+        }
+    }
+
+    fun dismissGoalDialog() {
+        _uiState.update { it.copy(showGoalDialog = false, editingGoalError = false) }
+    }
+
+    fun updateEditingScreenTimeGoal(input: String) {
+        _uiState.update {
+            it.copy(editingScreenTimeGoalText = input.filter { ch -> ch.isDigit() }, editingGoalError = false)
+        }
+    }
+
+    fun updateEditingBreakReminder(input: String) {
+        _uiState.update {
+            it.copy(editingBreakReminderText = input.filter { ch -> ch.isDigit() }, editingGoalError = false)
+        }
+    }
+
+    fun saveDailyGoal() {
+        val state = _uiState.value
+        val screenGoal = state.editingScreenTimeGoalText.toIntOrNull()
+        val breakInterval = state.editingBreakReminderText.toIntOrNull()
+        val valid = screenGoal != null && screenGoal in 15..1440 &&
+            breakInterval != null && breakInterval in 10..240
+        if (!valid || screenGoal == null || breakInterval == null) {
+            _uiState.update { it.copy(editingGoalError = true) }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.upsertDailyGoal(
+                DailyGoal(
+                    id = 1,
+                    dailyScreenTimeGoalMinutes = screenGoal,
+                    breakReminderIntervalMinutes = breakInterval,
+                    remindersEnabled = true
+                )
+            )
+        }
+        _uiState.update { it.copy(showGoalDialog = false, editingGoalError = false) }
     }
 
     private fun observeSchedulesAndGoals() {

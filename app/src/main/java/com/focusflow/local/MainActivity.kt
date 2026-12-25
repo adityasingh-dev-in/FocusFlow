@@ -245,6 +245,11 @@ private fun FocusFlowNavigationHost() {
                 onRemoveChannel = statsViewModel::removeAllowedChannel,
                 onAddQuickSchedule = statsViewModel::addQuickMorningSchedule,
                 onDeleteSchedule = statsViewModel::deleteSchedule,
+                onEditGoalsClick = statsViewModel::openGoalDialog,
+                onGoalScreenTimeChange = statsViewModel::updateEditingScreenTimeGoal,
+                onGoalBreakReminderChange = statsViewModel::updateEditingBreakReminder,
+                onSaveGoals = statsViewModel::saveDailyGoal,
+                onDismissGoals = statsViewModel::dismissGoalDialog,
                 modifier = contentModifier
             )
             else -> FocusScreen(
